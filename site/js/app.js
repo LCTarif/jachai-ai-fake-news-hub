@@ -576,7 +576,7 @@
       ${aiList('What a human should check', r.evidence_to_check)}
       ${d.validation_problems && d.validation_problems.length ? `<p class="guard">Output check: ${esc(d.validation_problems.join('; '))}</p>` : ''}
       <dl class="facts ai-meta"><dt>Category</dt><dd>${esc(r.category)}</dd><dt>Model</dt><dd class="mono">${esc(d.model_version)}</dd>
-        <dt>Response time</dt><dd>${(d.latency_ms / 1000).toFixed(2)} s</dd>${d.usage ? `<dt>Tokens</dt><dd>${d.usage.prompt_tokens} in, ${d.usage.output_tokens} out</dd>` : ''}</dl>
+        <dt>Response time</dt><dd>${(d.latency_ms / 1000).toFixed(2)} s${d.attempts > 1 ? ` (answered on try ${d.attempts}; first try: ${esc((d.retried_after || []).join(', '))})` : ''}</dd>${d.usage ? `<dt>Tokens</dt><dd>${d.usage.prompt_tokens} in, ${d.usage.output_tokens} out</dd>` : ''}</dl>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ai-save">Send to Claims desk as Pending</button></div>
     </article>`;
   }
@@ -588,7 +588,7 @@
       <form id="ai-form" class="panel" novalidate>
         <label for="ai-claim">Claim or headline</label>
         <textarea id="ai-claim" maxlength="1500" placeholder="Example: The government announced free Wi-Fi for every village by next month." aria-describedby="ai-count"></textarea>
-        <div class="small muted" id="ai-count" style="margin:4px 0 10px">0 / 1500 characters</div>
+        <div class="small muted" id="ai-count" aria-live="polite" style="margin:4px 0 10px">0 / 1500 characters</div>
         <div class="ai-samples"><span class="small muted">Try a sample:</span> ${AI_SAMPLES.map((s, i) => `<button type="button" class="btn small-btn" data-sample="${i}">Sample ${i + 1}</button>`).join('')}</div>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="ai-go" type="submit">Analyse with AI</button><button class="btn" type="button" id="ai-clear">Clear</button></div>
       </form>
@@ -597,7 +597,22 @@
     const box = document.getElementById('ai-claim');
     const out = document.getElementById('ai-out');
     const go = document.getElementById('ai-go');
-    const count = () => { document.getElementById('ai-count').textContent = `${box.value.length} / 1500 characters`; };
+    const counter = document.getElementById('ai-count');
+    let cutBy = 0;
+    const count = () => {
+      const full = box.value.length >= 1500;
+      counter.textContent = full
+        ? `1500 / 1500 characters. Limit reached${cutBy ? `: ${cutBy} characters of your paste were not added` : ''}. Paste only the main claim.`
+        : `${box.value.length} / 1500 characters`;
+      counter.classList.toggle('limit', full);
+      if (!full) cutBy = 0;
+    };
+    box.addEventListener('paste', (e) => {
+      const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      const room = 1500 - (box.value.length - (box.selectionEnd - box.selectionStart));
+      cutBy = Math.max(0, pasted.length - room);
+      setTimeout(count, 0);
+    });
     const paintHistory = () => {
       document.getElementById('ai-hist').innerHTML = aiHistory.length
         ? `<div class="table-wrap"><table><thead><tr><th>Time</th><th>Claim</th><th>AI label</th><th class="num">Conf.</th></tr></thead><tbody>${aiHistory.map((h) => `<tr><td class="mono">${esc(h.time)}</td><td>${esc(h.claim)}</td><td>${esc(h.label)}</td><td class="num">${esc(h.conf)}</td></tr>`).join('')}</tbody></table></div>`

@@ -13,6 +13,9 @@ const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const MAX_CHARS = 1500;
 const TIMEOUT_MS = 20000;
+const MAX_ATTEMPTS = 2; // first try + one retry on a 5xx or network error
+const RETRY_DELAY_MS = 800;
+const RETRY_MIN_LEFT_MS = 8000; // retry only if this much of the time budget is left
 const LABELS = ['Real', 'Fake', 'Suspicious'];
 
 const SYSTEM_PROMPT = `You are the first-pass claim analyst for Jachai, a student fact-checking platform in Bangladesh.
@@ -112,31 +115,53 @@ export default async function handler(req) {
     generationConfig: { temperature: 0.2, maxOutputTokens: 800, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
   };
 
+  // One retry when Gemini has a short outage (5xx) or the network drops, as long as
+  // enough of the time budget is left. 429 (free limit) and 4xx are never retried.
   const started = Date.now();
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const deadline = started + TIMEOUT_MS;
   let res;
-  try {
-    res = await fetch(`${API_BASE}/models/${encodeURIComponent(MODEL)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(payload),
-      signal: ctrl.signal,
-    });
-  } catch (err) {
-    clearTimeout(timer);
-    if (err.name === 'AbortError') return json(504, { ok: false, code: 'TIMEOUT', error: `The AI did not answer within ${TIMEOUT_MS / 1000} seconds. Please try again.` });
-    return json(503, { ok: false, code: 'NETWORK', error: 'The server could not reach the AI service.' });
-  }
-  clearTimeout(timer);
-  const latencyMs = Date.now() - started;
-
   let data = null;
-  try { data = await res.json(); } catch { /* non-JSON error page */ }
+  let attempts = 0;
+  const firstFailures = [];
+  while (true) {
+    attempts++;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), Math.max(1000, deadline - Date.now()));
+    let netError = null;
+    try {
+      res = await fetch(`${API_BASE}/models/${encodeURIComponent(MODEL)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal,
+      });
+    } catch (err) {
+      netError = err;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (netError?.name === 'AbortError') {
+      return json(504, { ok: false, code: 'TIMEOUT', error: `The AI did not answer within ${TIMEOUT_MS / 1000} seconds. Please try again.`, attempts });
+    }
+    data = null;
+    if (!netError) { try { data = await res.json(); } catch { /* non-JSON error page */ } }
+    const retryable = netError || res.status >= 500;
+    if (!retryable) break;
+    const reason = netError ? 'network error' : `HTTP ${res.status}`;
+    firstFailures.push(reason);
+    // Server log only (Netlify function log). Never logs the key or the claim.
+    console.error(`[analyze-claim] Gemini attempt ${attempts} failed: ${reason}${data?.error?.status ? ` (${data.error.status})` : ''}`);
+    if (attempts >= MAX_ATTEMPTS || deadline - Date.now() < RETRY_MIN_LEFT_MS) {
+      if (netError) return json(503, { ok: false, code: 'NETWORK', error: 'The server could not reach the AI service.', attempts });
+      break;
+    }
+    await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+  }
+  const latencyMs = Date.now() - started;
 
   if (!res.ok) {
     const m = mapGeminiError(res.status, data?.error?.message);
-    return json(m.status, { ok: false, code: m.code, error: m.error, upstream_status: res.status, latency_ms: latencyMs });
+    return json(m.status, { ok: false, code: m.code, error: m.error, upstream_status: res.status, attempts, latency_ms: latencyMs });
   }
 
   const cand = data?.candidates?.[0];
@@ -163,6 +188,8 @@ export default async function handler(req) {
     finish_reason: cand?.finishReason || '',
     usage: data.usageMetadata ? { prompt_tokens: data.usageMetadata.promptTokenCount, output_tokens: data.usageMetadata.candidatesTokenCount, total_tokens: data.usageMetadata.totalTokenCount } : null,
     latency_ms: latencyMs,
+    attempts,
+    retried_after: firstFailures,
     analysed_at: new Date().toISOString(),
   });
 }

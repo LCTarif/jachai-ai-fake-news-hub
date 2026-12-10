@@ -238,3 +238,6 @@ footer { border-top: 3px double var(--ink); padding: 12px 0 28px; font-size: .8r
 .ai-list li { margin: 2px 0; overflow-wrap: anywhere; }
 .ai-meta { margin-top: 14px; }
 .btn:disabled { opacity: .6; cursor: progress; }
+
+/* Week 10 fix: warn when the 1500-character limit is reached */
+#ai-count.limit { color: var(--false); font-weight: 600; }
