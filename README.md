@@ -59,6 +59,11 @@ node dev-server.mjs         # open http://127.0.0.1:8888/#/analyzer
 2. In **Site configuration → Environment variables**, add `GEMINI_API_KEY` with your key (scope: Functions).
 3. Deploy. The analyzer is at `/#/analyzer`.
 
+## API tests (Postman)
+
+`postman/` holds the Postman collection (15 requests, 91 tests) and an environment template with an empty `GEMINI_API_KEY`.
+Folder A calls the Gemini API directly (normal, JSON output, wrong key, no key, unknown model, bad body); folder B calls this site's `/api/analyze-claim` (true, false, Bangla, prompt injection, GET, empty, too short, too long, not JSON).
+
 ## Project structure
 
 ```text
@@ -66,6 +71,7 @@ site/                          the Jachai web app (HTML, CSS, vanilla JS, _heade
   js/app.js                    all pages, including renderAnalyzer() for the AI Analyzer
 netlify/functions/
   analyze-claim.mjs            server-side Gemini call, validation and error handling
+postman/                       Postman collection + environment template (no key)
 dev-server.mjs                 local test server
 netlify.toml                   Netlify build settings
 .env.example                   template for the API key (the real .env is git-ignored)
