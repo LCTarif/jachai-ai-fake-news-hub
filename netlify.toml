@@ -1,0 +1,7 @@
+# Netlify build settings for Jachai with the AI Claim Analyzer
+[build]
+  publish = "site"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

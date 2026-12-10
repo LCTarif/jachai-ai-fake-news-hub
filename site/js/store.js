@@ -1,0 +1,163 @@
+/* Data layer. The seed in data.js is copied into the browser database on first load.
+   Every module reads and writes through this file, so another backend could replace it later. */
+(function () {
+  const KEY = 'jachai:v1:db';
+  const TABLES = ['claims', 'news', 'sources', 'bias', 'comparisons'];
+  const seed = window.JACHAI_SEED;
+  let db = null;
+  let memoryOnly = false;
+
+  function fresh() {
+    const d = { seedVersion: seed.meta.seedVersion };
+    TABLES.forEach((t) => { d[t] = JSON.parse(JSON.stringify(seed[t] || [])); });
+    d.audit = [];
+    return d;
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.seedVersion === seed.meta.seedVersion) return parsed;
+      }
+    } catch (e) { memoryOnly = true; }
+    return fresh();
+  }
+  function save() {
+    if (memoryOnly) return;
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { memoryOnly = true; }
+  }
+  const pad = (n) => String(n).padStart(3, '0');
+  function nextId(table, prefix, field) {
+    const max = db[table].reduce((m, r) => {
+      const n = parseInt(String(r[field]).replace(prefix + '-', ''), 10);
+      return Number.isFinite(n) && n > m ? n : m;
+    }, 0);
+    return `${prefix}-${pad(max + 1)}`;
+  }
+  const today = () => new Date().toLocaleDateString('en-CA');
+  const nowStamp = () => { const d = new Date(); return `${today()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+  const SCORE_KEYS = ['score_factual', 'score_source', 'score_statistical', 'score_contextual', 'score_bias', 'score_recency', 'score_evidence'];
+  const SCORE_MAX = { score_factual: 25, score_source: 20, score_statistical: 15, score_contextual: 15, score_bias: 10, score_recency: 5, score_evidence: 10 };
+
+  /** Sum of the seven criteria, each clamped to its maximum. */
+  function scoreTotal(c) {
+    return SCORE_KEYS.reduce((sum, k) => sum + Math.min(Math.max(Number(c[k]) || 0, 0), SCORE_MAX[k]), 0);
+  }
+  /** Interpretation band for a total score. It describes evidence strength only. */
+  function band(total) {
+    if (total >= 85) return 'Strong verification';
+    if (total >= 70) return 'Adequate verification';
+    if (total >= 50) return 'Weak or partial verification';
+    return 'Insufficient verification';
+  }
+  /** Approval gate. Returns a list of reasons a status cannot be used yet. */
+  function gate(c, status) {
+    const problems = [];
+    if (status === 'Pending') return problems;
+    if (!String(c.verification_method || '').trim()) problems.push('Record the verification method.');
+    if (!String(c.evidence_summary || '').trim()) problems.push('Record the evidence found.');
+    if (status !== 'Unverifiable' && !/^https?:\/\//i.test(String(c.source_url || ''))) problems.push('A source URL is required for this verdict.');
+    if (status === 'Verified' && c.risk_level === 'High') {
+      if (scoreTotal(c) < 85) problems.push('High-risk claim: Verified needs a score of at least 85.');
+      if (c.primary_source !== 'Yes') problems.push('High-risk claim: Verified needs a primary or official source.');
+      if (c.second_check !== 'Yes') problems.push('High-risk claim: Verified needs a second independent source or reviewer.');
+    }
+    return problems;
+  }
+
+  const api = {
+    TABLES, SCORE_KEYS, SCORE_MAX, scoreTotal, band, gate, today, nowStamp,
+    meta: seed.meta, prompts: seed.prompts || [], responses: seed.responses || {},
+    all: (t) => db[t],
+    claim: (id) => db.claims.find((c) => c.claim_id === id),
+    audit: () => db.audit,
+    isMemoryOnly: () => memoryOnly,
+    addClaim(fields) {
+      const row = Object.assign({
+        claim_id: nextId('claims', 'CLM', 'claim_id'), date_submitted: today(), status: 'Pending', risk_level: 'Standard',
+        hallucination_type: '', verification_method: '', evidence_summary: '', source_url: '', source_url_2: '', date_accessed: '', explanation: '',
+        primary_source: 'No', second_check: 'No', reviewer: '', date_investigated: '', time_investigated: '',
+        score_factual: 0, score_source: 0, score_statistical: 0, score_contextual: 0, score_bias: 0, score_recency: 0, score_evidence: 0, score_total: 0,
+      }, fields);
+      db.claims.unshift(row);
+      db.audit.unshift({ at: nowStamp(), what: `Claim ${row.claim_id} submitted` });
+      save();
+      return row;
+    },
+    updateClaim(id, fields) {
+      const c = api.claim(id);
+      const before = c.status;
+      Object.assign(c, fields);
+      c.score_total = scoreTotal(c);
+      if (fields.status && fields.status !== 'Pending' && (before === 'Pending' || !c.date_investigated)) {
+        c.date_investigated = today();
+        c.time_investigated = nowStamp();
+      }
+      db.audit.unshift({ at: nowStamp(), what: before === c.status ? `Claim ${id} updated` : `Claim ${id} moved from ${before} to ${c.status}` });
+      save();
+      return c;
+    },
+    removeRow(table, field, id) {
+      db[table] = db[table].filter((r) => r[field] !== id);
+      db.audit.unshift({ at: nowStamp(), what: `${id} deleted` });
+      save();
+    },
+    addSource(fields) {
+      const row = Object.assign({ source_id: nextId('sources', 'SRC', 'source_id'), date_checked: today() }, fields);
+      db.sources.unshift(row);
+      db.audit.unshift({ at: nowStamp(), what: `Source ${row.source_id} recorded as ${row.citation_status}` });
+      save();
+      return row;
+    },
+    addComparison(fields) {
+      const row = Object.assign({ comparison_id: nextId('comparisons', 'CMP', 'comparison_id'), date_recorded: today() }, fields);
+      db.comparisons.unshift(row);
+      db.audit.unshift({ at: nowStamp(), what: `Comparison ${row.comparison_id} recorded` });
+      save();
+      return row;
+    },
+    addBias(fields) {
+      const row = Object.assign({ bias_id: nextId('bias', 'BIAS', 'bias_id') }, fields);
+      db.bias.unshift(row);
+      db.audit.unshift({ at: nowStamp(), what: `Bias entry ${row.bias_id} recorded` });
+      save();
+      return row;
+    },
+    addNews(fields) {
+      const row = Object.assign({ news_id: nextId('news', 'NEWS', 'news_id'), fictional_label: 'FICTIONAL', investigation_status: 'Pending' }, fields);
+      db.news.unshift(row);
+      db.audit.unshift({ at: nowStamp(), what: `Story ${row.news_id} filed` });
+      save();
+      return row;
+    },
+    testRowCount: () => TABLES.reduce((n, t) => n + db[t].filter((r) => r.is_test).length, 0),
+    purgeTestRows() {
+      let n = 0;
+      TABLES.forEach((t) => { const before = db[t].length; db[t] = db[t].filter((r) => !r.is_test); n += before - db[t].length; });
+      db.audit.unshift({ at: nowStamp(), what: `${n} TEST rows removed` });
+      save();
+      return n;
+    },
+    reset() { db = fresh(); save(); },
+    exportJson() { return JSON.stringify(db, null, 2); },
+    importJson(text) {
+      const parsed = JSON.parse(text);
+      if (!TABLES.every((t) => Array.isArray(parsed[t]))) throw new Error('This file does not contain the five Jachai tables.');
+      parsed.seedVersion = seed.meta.seedVersion;
+      parsed.audit = parsed.audit || [];
+      db = parsed;
+      save();
+    },
+    toCsv(table) {
+      const rows = db[table];
+      if (!rows.length) return '';
+      const cols = [...rows.reduce((s, r) => { Object.keys(r).forEach((k) => s.add(k)); return s; }, new Set())];
+      const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      return [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\r\n');
+    },
+  };
+  db = load();
+  window.Store = api;
+})();

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 430" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a1814"/></marker>
+    <style>
+      .b{fill:#fbf8f0;stroke:#1a1814;stroke-width:1.5}.d{fill:#efe9d9;stroke:#1a1814;stroke-width:1.5}.t{font-size:14px;fill:#1a1814;text-anchor:middle;font-weight:600}.s{font-size:12px;fill:#57524a;text-anchor:middle}.l{stroke:#1a1814;stroke-width:1.5;fill:none;marker-end:url(#a)}.lab{font-size:12px;fill:#57524a;font-weight:600}
+    </style>
+  </defs>
+  <rect width="1040" height="430" fill="#f7f3e8"/>
+  <rect class="b" x="20" y="30" width="150" height="62"/><text class="t" x="95" y="57">1. Claim submitted</text><text class="s" x="95" y="76">one factual statement</text>
+  <rect class="b" x="215" y="30" width="150" height="62"/><text class="t" x="290" y="57">2. Claim ID, Pending</text><text class="s" x="290" y="76">CLM-001 and onward</text>
+  <rect class="b" x="410" y="30" width="150" height="62"/><text class="t" x="485" y="57">3. Set risk level</text><text class="s" x="485" y="76">Standard or High</text>
+  <rect class="b" x="605" y="30" width="185" height="62"/><text class="t" x="697" y="57">4. Independent search</text><text class="s" x="697" y="76">primary source first, never an AI</text>
+  <rect class="b" x="835" y="30" width="185" height="62"/><text class="t" x="927" y="57">5. Record the evidence</text><text class="s" x="927" y="76">URL, access date, method</text>
+  <path class="l" d="M170 61H213"/><path class="l" d="M365 61H408"/><path class="l" d="M560 61H603"/><path class="l" d="M790 61H833"/>
+  <path class="l" d="M927 92V130"/>
+  <rect class="b" x="835" y="132" width="185" height="62"/><text class="t" x="927" y="159">6. Score out of 100</text><text class="s" x="927" y="178">evidence strength, not truth</text>
+  <path class="l" d="M835 163H792"/>
+  <rect class="b" x="605" y="132" width="185" height="62"/><text class="t" x="697" y="159">7. Choose a verdict</text><text class="s" x="697" y="178">using the classification rules</text>
+  <path class="l" d="M605 163H560"/>
+  <path class="d" d="M485 118L558 163L485 208L412 163Z"/><text class="t" x="485" y="159">High risk and</text><text class="t" x="485" y="176">Verified?</text>
+  <text class="lab" x="375" y="154">No</text><path class="l" d="M412 163H292"/>
+  <text class="lab" x="495" y="228">Yes</text><path class="l" d="M485 208V250"/>
+  <path class="d" d="M485 252L640 310L485 368L330 310Z"/><text class="t" x="485" y="298">Score at least 85, primary</text><text class="t" x="485" y="316">source, second source</text><text class="t" x="485" y="334">or reviewer?</text>
+  <text class="lab" x="305" y="298">Yes</text><path class="l" d="M330 310H205V196"/>
+  <text class="lab" x="642" y="298">No</text><path class="l" d="M640 310H678"/>
+  <rect class="b" x="680" y="278" width="200" height="64"/><text class="t" x="780" y="304">Stays Unverifiable</text><text class="s" x="780" y="323">flagged for further review</text>
+  <rect class="b" x="120" y="132" width="170" height="62"/><text class="t" x="205" y="159">8. Claim record saved</text><text class="s" x="205" y="178">status, score, reviewer, date</text>
+  <path class="l" d="M120 163H70V250"/>
+  <rect class="b" x="20" y="252" width="150" height="62"/><text class="t" x="95" y="279">9. Dashboard updates</text><text class="s" x="95" y="298">counts and charts change</text>
+  <path class="l" d="M780 342V396H95V316" stroke-dasharray="5 4"/><text class="s" x="430" y="414">Claims under further review are still counted, as Unverifiable</text>
+</svg>

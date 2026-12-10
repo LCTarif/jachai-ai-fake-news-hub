@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jachai | AI Fake News Hub</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Jachai is a prototype AI Fake News Hub: claims, fictional-story investigations, source checks, bias comparison and a verification dashboard.">
+<link rel="icon" href="assets/jachai-logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Serif+Bengali:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/jachai.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div class="wrap">
+  <div class="ear"><span id="ear-date"></span><span>Prototype desk &middot; YSSE Assignments 05-10</span></div>
+  <header class="mast">
+    <svg viewBox="0 0 120 120" role="img" aria-label="Jachai stamp logo">
+      <circle cx="60" cy="60" r="54" fill="none" stroke="#b8322a" stroke-width="5"/>
+      <circle cx="60" cy="60" r="45" fill="none" stroke="#b8322a" stroke-width="1.6"/>
+      <path d="M36 62 l17 18 l33 -40" fill="none" stroke="#1a1814" stroke-width="9" stroke-linecap="square"/>
+    </svg>
+    <div>
+      <h1>Jachai<span class="bn">যাচাই</span></h1>
+      <p class="tag">An AI fake news hub. Every claim gets a file. Every verdict shows its evidence.</p>
+    </div>
+  </header>
+</div>
+<nav class="sections" aria-label="Sections">
+  <div class="wrap"><ul id="nav"></ul></div>
+</nav>
+<div class="wrap">
+  <main id="view" tabindex="-1"></main>
+  <footer>
+    Jachai is a student prototype built for the YSSE internship (Assignments 05-10). The AI Analyzer uses the Gemini API and gives suggestions only. Fictional stories on this site are labelled and are not news. A verification score measures evidence strength, not the chance that a claim is true.
+  </footer>
+</div>
+<div id="tip" role="status"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
