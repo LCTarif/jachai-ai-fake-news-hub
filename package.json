@@ -1,0 +1,14 @@
+{
+  "name": "jachai-ai-fake-news-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jachai: a student fact-checking hub with an AI Claim Analyzer (Gemini API via a Netlify Function).",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node tests/mock-gemini.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "author": "Tariful Hoque"
+}
