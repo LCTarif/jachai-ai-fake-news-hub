@@ -5,38 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jachai | AI Fake News Hub</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Jachai is a prototype AI Fake News Hub: claims, fictional-story investigations, source checks, bias comparison and a verification dashboard.">
+<meta name="description" content="Jachai is a fact-checking workspace: an AI Claim Analyzer (Gemini API) gives a first opinion, and a human checks the evidence and makes the final call.">
+<meta property="og:title" content="Jachai | AI Fake News Hub">
+<meta property="og:description" content="Paste a news claim. AI gives a first opinion with reasons, then a human checks real sources and makes the final call.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14532d">
 <link rel="icon" href="assets/jachai-logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Serif+Bengali:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/jachai.css">
 </head>
 <body>
 <a class="skip" href="#view">Skip to content</a>
-<div class="wrap">
-  <div class="ear"><span id="ear-date"></span><span>Prototype desk &middot; YSSE Assignments 05-10</span></div>
-  <header class="mast">
-    <svg viewBox="0 0 120 120" role="img" aria-label="Jachai stamp logo">
-      <circle cx="60" cy="60" r="54" fill="none" stroke="#b8322a" stroke-width="5"/>
-      <circle cx="60" cy="60" r="45" fill="none" stroke="#b8322a" stroke-width="1.6"/>
-      <path d="M36 62 l17 18 l33 -40" fill="none" stroke="#1a1814" stroke-width="9" stroke-linecap="square"/>
-    </svg>
-    <div>
-      <h1>Jachai<span class="bn">যাচাই</span></h1>
-      <p class="tag">An AI fake news hub. Every claim gets a file. Every verdict shows its evidence.</p>
-    </div>
-  </header>
+<div class="app">
+  <aside class="side" id="side">
+    <a class="brand" href="#/dashboard" aria-label="Jachai home">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="name">Jachai</span><span class="bn" lang="bn">যাচাই</span>
+    </a>
+    <nav class="sections" aria-label="Sections"><ul id="nav"></ul></nav>
+    <div class="side-note">AI gives suggestions only.<br>A human makes the final call.</div>
+  </aside>
+  <div class="maincol">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <a class="brand" href="#/dashboard"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="name">Jachai</span><span class="bn" lang="bn">যাচাই</span></a>
+    </header>
+    <main id="view" tabindex="-1"></main>
+    <footer>
+      <span>Jachai is a fact-checking prototype by Tariful Hoque. The AI Analyzer uses the Gemini API and gives suggestions only. Fictional stories on this site are labelled and are not news. A verification score measures evidence strength, not the chance that a claim is true.</span>
+    </footer>
+  </div>
 </div>
-<nav class="sections" aria-label="Sections">
-  <div class="wrap"><ul id="nav"></ul></div>
-</nav>
-<div class="wrap">
-  <main id="view" tabindex="-1"></main>
-  <footer>
-    Jachai is a student prototype built for the YSSE internship (Assignments 05-10). The AI Analyzer uses the Gemini API and gives suggestions only. Fictional stories on this site are labelled and are not news. A verification score measures evidence strength, not the chance that a claim is true.
-  </footer>
-</div>
+<div class="scrim-nav" id="scrim-nav" hidden></div>
 <div id="tip" role="status"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="js/data.js"></script>

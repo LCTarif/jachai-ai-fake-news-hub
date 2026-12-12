@@ -43,7 +43,7 @@
     const total = data.reduce((s, d) => s + d.value, 0);
     host.innerHTML = '';
     if (!total) return emptyNote(host);
-    const narrow = host.clientWidth > 0 && host.clientWidth < 380;
+    const narrow = host.clientWidth > 0 && host.clientWidth < 330;
     const W = narrow ? Math.max(host.clientWidth, 280) : 420, H = narrow ? 372 : 270;
     const cx = narrow ? W / 2 : 135, cy = narrow ? 112 : 135, r = narrow ? 100 : 112, r0 = narrow ? 64 : 72;
     const s = svg(W, H, 'Verification status pie chart');
@@ -59,12 +59,12 @@
         const end = a + sweep;
         const large = sweep > Math.PI ? 1 : 0;
         const p = (rad, ang) => `${cx + rad * Math.cos(ang)},${cy + rad * Math.sin(ang)}`;
-        shape = el('path', { d: `M${p(r, a)}A${r},${r} 0 ${large} 1 ${p(r, end)}L${p(r0, end)}A${r0},${r0} 0 ${large} 0 ${p(r0, a)}Z`, fill: d.color, stroke: '#fbf8f0', 'stroke-width': 2 }, s);
+        shape = el('path', { d: `M${p(r, a)}A${r},${r} 0 ${large} 1 ${p(r, end)}L${p(r0, end)}A${r0},${r0} 0 ${large} 0 ${p(r0, a)}Z`, fill: d.color, stroke: '#ffffff', 'stroke-width': 2 }, s);
       }
       hover(shape, `${d.label}: ${d.value} (${pct}%)`);
       a += sweep;
     });
-    el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', class: 'val', style: 'font: 600 34px var(--serif)' }, s, total);
+    el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', class: 'val', style: 'font: 700 30px var(--display)' }, s, total);
     el('text', { x: cx, y: cy + 24, 'text-anchor': 'middle' }, s, centreLabel || 'claims');
     data.forEach((d, i) => {
       const x = narrow ? 8 + (i % 2) * (W / 2) : 276;
@@ -86,7 +86,7 @@
     const max = Math.max(...data.map((d) => d.value), 1);
     const plot = W - gutter - 36;
     const s = svg(W, H, opts.label || 'Bar chart');
-    el('line', { x1: gutter, x2: gutter, y1: 0, y2: H, stroke: '#cfc7b4' }, s);
+    el('line', { x1: gutter, x2: gutter, y1: 0, y2: H, stroke: '#e3e5df' }, s);
     data.forEach((d, i) => {
       const y = i * rowH + 7, w = (d.value / max) * plot;
       el('text', { x: gutter - 8, y: y + 13, 'text-anchor': 'end' }, s, d.label);
@@ -109,7 +109,7 @@
     const max = Math.max(...rows.map((r) => r.parts.reduce((s, p) => s + p.value, 0)), 1);
     const plot = W - gutter - 34;
     const s = svg(W, H, opts.label || 'Stacked bar chart');
-    el('line', { x1: gutter, x2: gutter, y1: 0, y2: H, stroke: '#cfc7b4' }, s);
+    el('line', { x1: gutter, x2: gutter, y1: 0, y2: H, stroke: '#e3e5df' }, s);
     rows.forEach((r, i) => {
       const y = i * rowH + 9;
       el('text', { x: gutter - 8, y: y + 15, 'text-anchor': 'end', style: 'font-weight:600' }, s, r.label);
@@ -117,7 +117,7 @@
       const total = r.parts.reduce((a, p) => a + p.value, 0);
       r.parts.filter((p) => p.value > 0).forEach((p) => {
         const w = (p.value / max) * plot;
-        const b = el('rect', { x, y, width: Math.max(w - 2, 1), height: 22, fill: p.color, rx: 2 }, s);
+        const b = el('rect', { x, y, width: Math.max(w - 2, 1), height: 22, fill: p.color, rx: 4 }, s);
         hover(b, `${r.label}, ${p.key}: ${p.value}`);
         x += w;
       });
@@ -139,7 +139,7 @@
     const s = svg(W, H, opts.label || 'Line chart');
     for (let g = 0; g <= 5; g++) {
       const v = (nice / 5) * g;
-      el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: g === 0 ? '#8a8478' : '#e3dcca' }, s);
+      el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: g === 0 ? '#cfd2ca' : '#f0f1ed' }, s);
       el('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, s, v);
     }
     if (points.length > 1) {
@@ -148,7 +148,7 @@
     const every = Math.max(1, Math.ceil(points.length / 6));
     points.forEach((p, i) => {
       if (i % every === 0 || i === points.length - 1) el('text', { x: X(i), y: H - B + 18, 'text-anchor': 'middle' }, s, p.short || p.x);
-      el('circle', { cx: X(i), cy: Y(p.y), r: 4.5, fill: 'var(--pen)', stroke: '#fbf8f0', 'stroke-width': 2 }, s);
+      el('circle', { cx: X(i), cy: Y(p.y), r: 4.5, fill: 'var(--pen)', stroke: '#ffffff', 'stroke-width': 2 }, s);
       const hit = el('circle', { cx: X(i), cy: Y(p.y), r: 15, fill: 'transparent' }, s);
       hover(hit, `${p.x}: ${p.y} investigated in total`);
     });

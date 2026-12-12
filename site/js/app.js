@@ -5,9 +5,9 @@
   const view = document.getElementById('view');
   const STATUSES = ['Pending', 'Verified', 'False', 'Misleading', 'Unverifiable'];
   const VERDICTS = ['Verified', 'False', 'Misleading', 'Unverifiable'];
-  const VERDICT_COLOR = { Verified: '#17a673', False: '#a92a24', Misleading: '#e8a317', Unverifiable: '#3f6db3' };
+  const VERDICT_COLOR = { Verified: '#15803d', False: '#b91c1c', Misleading: '#d97706', Unverifiable: '#94a3b8' };
   const CITE = ['Verified and relevant', 'Real but misrepresented', 'Incorrect citation details', 'Fabricated source', 'Unable to verify'];
-  const CITE_COLOR = { 'Verified and relevant': '#17a673', 'Real but misrepresented': '#e8a317', 'Incorrect citation details': '#3f6db3', 'Fabricated source': '#a92a24', 'Unable to verify': '#8a8478' };
+  const CITE_COLOR = { 'Verified and relevant': '#15803d', 'Real but misrepresented': '#d97706', 'Incorrect citation details': '#2563eb', 'Fabricated source': '#b91c1c', 'Unable to verify': '#94a3b8' };
   const TOOL_COLOR = {};
   M.tools.forEach((t, i) => { TOOL_COLOR[t] = ['var(--tool-1)', 'var(--tool-2)', 'var(--tool-3)'][i] || 'var(--ink-3)'; });
   const ICONS = {
@@ -99,36 +99,64 @@
     const statusRows = VERDICTS.map((v) => ({ label: v, value: count(v), color: VERDICT_COLOR[v] }));
     const toolRows = M.tools.map((t) => ({ label: t, parts: VERDICTS.map((v) => ({ key: v, value: cs.filter((c) => c.ai_tool === t && c.status === v).length, color: VERDICT_COLOR[v] })) }));
     const halluc = cs.filter((c) => c.origin === 'AI response' && (c.status === 'False' || c.status === 'Misleading'));
-    const hallucRows = M.hallucinationTypes.map((t) => ({ label: t, value: halluc.filter((c) => c.hallucination_type === t).length, color: 'var(--ink)' }));
+    const hallucRows = M.hallucinationTypes.map((t) => ({ label: t, value: halluc.filter((c) => c.hallucination_type === t).length, color: '#475569' }));
     const srcRows = CITE.map((c) => ({ label: c, value: srcs.filter((s) => s.citation_status === c).length, color: CITE_COLOR[c] }));
     const trend = trendPoints(cs);
     const tests = S.testRowCount();
+    const all = S.all('claims');
+    const latest = all.slice(-5).reverse();
+    const pct = (n) => (investigated ? `${Math.round((n / investigated) * 100)}% of investigated` : 'No verdicts yet');
+    const last = aiHistory[0];
     view.innerHTML = `
       <div class="head"><div><div class="kicker">Front page</div><h2>Verification dashboard</h2>
-      <p class="lede">Live counts from the claim, fake-news and source records. Change a verdict on any claim file and these numbers move.</p></div></div>
-      <div class="filters" role="group" aria-label="Dashboard filters">
-        <div><label for="f-origin">Claim origin</label><select id="f-origin">${opts(['All', 'AI response', 'Fictional story'], dashFilter.origin)}</select></div>
-        <div><label for="f-tool">AI tool</label><select id="f-tool">${opts(['All', ...M.tools], dashFilter.tool)}</select></div>
+      <p class="lede">Live counts from every claim file. Change a verdict and these numbers update.</p></div>
+      <a class="btn primary" href="#/analyzer">+ Check a new claim</a></div>
+      <div class="dash-top">
+        <div class="filters compact" role="group" aria-label="Dashboard filters">
+          <div><label for="f-origin">Claim origin</label><select id="f-origin">${opts(['All', 'AI response', 'Fictional story'], dashFilter.origin)}</select></div>
+          <div><label for="f-tool">AI tool</label><select id="f-tool">${opts(['All', ...M.tools], dashFilter.tool)}</select></div>
+        </div>
       </div>
       ${tests ? `<p class="guard">${tests} TEST row(s) are in the database and are counted below. Remove them in the Data desk.</p>` : ''}
-      <div class="ledger" id="kpis">
-        <div class="first" data-kpi="total"><div class="lbl">Total claims investigated</div><div class="val">${investigated}</div></div>
-        ${VERDICTS.map((v) => `<div data-kpi="${v}"><div class="lbl" style="color:inherit"><svg viewBox="0 0 14 14" aria-hidden="true">${ICONS[v]}</svg>${v}</div><div class="val">${count(v)}</div></div>`).join('')}
-      </div>
-      <div class="ledger fab">
-        <div data-kpi="fabricated"><div class="lbl"><svg viewBox="0 0 14 14" aria-hidden="true">${ICONS.False}</svg>Fabricated references</div><div class="val">${fabricated}</div></div>
-        <div class="small muted" style="align-self:center">Of ${srcs.length} recorded sources. A reference is called fabricated only after several documented checks fail. Otherwise it stays “Unable to verify”.</div>
+      <div class="kpis" id="kpis">
+        <div class="kpi" data-kpi="total"><div class="lbl">Claims investigated</div><div class="big val">${investigated}</div><div class="sub">${cs.filter((c) => c.origin === 'AI response' && c.status !== 'Pending').length} AI answers &middot; ${cs.filter((c) => c.origin === 'Fictional story' && c.status !== 'Pending').length} story claims</div></div>
+        <div class="kpi v" data-kpi="Verified"><div class="lbl">Verified</div><div class="big val">${count('Verified')}</div><div class="sub">${pct(count('Verified'))}</div></div>
+        <div class="kpi f" data-kpi="False"><div class="lbl">False</div><div class="big val">${count('False')}</div><div class="sub">${pct(count('False'))}</div></div>
+        <div class="kpi m"><div class="lbl">Misleading &middot; Unverifiable</div><div class="big">${count('Misleading') + count('Unverifiable')}</div><div class="sub"><span data-kpi="Misleading"><b class="val">${count('Misleading')}</b> misleading</span> &middot; <span data-kpi="Unverifiable"><b class="val">${count('Unverifiable')}</b> unverifiable</span></div></div>
       </div>
       <div class="dash">
-        ${panel('status', 'c5', 'Verification status', 'Share of investigated claims by verdict.', { head: ['Verdict', 'Claims'], body: statusRows.map((r) => [r.label, r.value]) })}
-        ${panel('trend', 'c7', 'Investigation trend over time', 'Running total of claims closed, by the real time each one was recorded.', { head: ['Period', 'Running total'], body: trend.map((p) => [p.x, p.y]) })}
-        ${panel('tool', 'c6', 'Claims by AI tool', 'Verdicts for claims tied to each tool. This sample is small, so it does not rank the tools.', { head: ['Tool', ...VERDICTS], body: toolRows.map((r) => [r.label, ...r.parts.map((p) => p.value)]) })}
-        ${panel('halluc', 'c6', 'Hallucinations by category', 'False or misleading claims from AI responses only. Planted fictional claims are left out.', { head: ['Type', 'Claims'], body: hallucRows.map((r) => [r.label, r.value]) })}
-        ${panel('src', 'c12', 'Source verification results', 'Outcome of every recorded citation check.', { head: ['Result', 'References'], body: srcRows.map((r) => [r.label, r.value]) })}
-      </div>
-      <section style="margin-top:22px"><h3>Desk log</h3>
-        <div class="small muted" id="audit">${S.audit().slice(0, 6).map((a) => `<div><span class="mono">${esc(a.at)}</span> ${esc(a.what)}</div>`).join('') || 'No changes in this browser yet. Seed records were loaded from the investigation files.'}</div>
-      </section>`;
+        <section class="panel c7 quick" aria-labelledby="h-quick">
+          <div class="panel-head"><h3 id="h-quick">AI Claim Analyzer</h3><a class="linkish" href="#/analyzer">Open analyzer</a></div>
+          <p class="note">Paste a news claim. Gemini gives a first opinion with reasons. A human makes the final call.</p>
+          <label for="dash-claim" class="sr">Claim to check</label>
+          <textarea id="dash-claim" maxlength="1500" placeholder="Example: Hot lemon water cures dengue fever in three days."></textarea>
+          <div class="quick-row"><button class="btn primary" id="dash-go" type="button">Analyse with AI &rarr;</button>${AI_SAMPLES.map((x, i) => `<button type="button" class="btn small-btn" data-dsample="${i}">Sample ${i + 1}</button>`).join('')}</div>
+          ${last ? `<div class="quick-last ${esc(last.label)}"><span class="ai-tag" style="--c:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}">${esc(last.label)}</span><span class="meter"><span style="width:${Number(last.conf) || 0}%;background:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}"></span></span><b style="color:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}">${esc(last.conf)}</b></div><p class="small muted" style="margin:8px 0 0">Last check: &ldquo;${esc(last.claim)}&rdquo;</p>` : `<ol class="steps"><li><b>Paste a claim</b>A headline or one sentence you saw online.</li><li><b>AI first opinion</b>Real, Fake or Suspicious, with reasons and red flags.</li><li><b>Human decides</b>A reviewer checks real sources and sets the verdict.</li></ol>`}
+        </section>
+        ${panel('status', 'c5', 'Verdict share', 'Investigated claims by verdict.', { head: ['Verdict', 'Claims'], body: statusRows.map((r) => [r.label, r.value]) })}
+        <section class="panel c12" aria-labelledby="h-latest">
+          <div class="panel-head"><h3 id="h-latest">Latest claims</h3><a class="linkish" href="#/claims">View all ${all.length}</a></div>
+          <div class="table-wrap" style="margin-top:8px"><table><tbody id="latest-body">${latest.map((c) => `<tr class="row-link" data-open="${esc(c.claim_id)}" tabindex="0"><td class="mono">${esc(c.claim_id)}${testTag(c)}</td><td>${esc(c.original_claim.length > 90 ? `${c.original_claim.slice(0, 90)}...` : c.original_claim)}</td><td class="small muted">${esc(c.ai_tool)}</td><td style="text-align:right">${stamp(c.status)}</td></tr>`).join('') || '<tr><td><div class="empty">No claims yet.</div></td></tr>'}</tbody></table></div>
+        </section>
+        ${panel('trend', 'c7', 'Investigation trend', 'Running total of claims closed, by the real time each one was recorded.', { head: ['Period', 'Running total'], body: trend.map((p) => [p.x, p.y]) })}
+        ${panel('tool', 'c5', 'Claims by AI tool', 'Verdicts per tool. The sample is small, so it does not rank the tools.', { head: ['Tool', ...VERDICTS], body: toolRows.map((r) => [r.label, ...r.parts.map((p) => p.value)]) })}
+        ${panel('halluc', 'c6', 'Hallucinations by category', 'False or misleading claims from AI responses only.', { head: ['Type', 'Claims'], body: hallucRows.map((r) => [r.label, r.value]) })}
+        ${panel('src', 'c6', 'Source verification results', `Every recorded citation check. Fabricated references: ${fabricated} of ${srcs.length}.`, { head: ['Result', 'References'], body: srcRows.map((r) => [r.label, r.value]) })}
+        <section class="panel c12" aria-labelledby="h-log"><h3 id="h-log">Desk log</h3>
+          <div class="small muted desk-log" id="audit" style="margin-top:6px">${S.audit().slice(0, 6).map((a) => `<div><span class="mono">${esc(a.at)}</span> ${esc(a.what)}</div>`).join('') || 'No changes in this browser yet. Seed records were loaded from the investigation files.'}</div>
+        </section>
+      </div>`;
+    const dbox = document.getElementById('dash-claim');
+    view.querySelectorAll('[data-dsample]').forEach((b) => b.addEventListener('click', () => { dbox.value = AI_SAMPLES[b.dataset.dsample]; dbox.focus(); }));
+    document.getElementById('dash-go').addEventListener('click', () => {
+      const v = dbox.value.trim();
+      if (!v) { dbox.focus(); toast('Type or paste a claim first'); return; }
+      pendingClaim = v;
+      location.hash = '#/analyzer';
+    });
+    const lb = document.getElementById('latest-body');
+    lb.addEventListener('click', (e) => { const r = e.target.closest('[data-open]'); if (r) openClaim(r.dataset.open); });
+    lb.addEventListener('keydown', (e) => { const r = e.target.closest('[data-open]'); if (r && e.key === 'Enter') openClaim(r.dataset.open); });
     Charts.donut(document.getElementById('c-status'), statusRows, 'investigated');
     Charts.line(document.getElementById('c-trend'), trend, { label: 'Investigation trend' });
     Charts.stacked(document.getElementById('c-tool'), toolRows, { label: 'Claims by AI tool' });
@@ -169,7 +197,7 @@
     view.innerHTML = `
       <div class="head"><div><div class="kicker">Module 1</div><h2>Claim verification</h2>
       <p class="lede">One atomic claim per file. Each file holds the exact AI statement, how it was checked, the evidence, and the verdict.</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="new-claim">File a new claim</button><button class="btn" id="csv-claims">Export CSV</button></div></div>
+      <div class="head-actions"><button class="btn primary" id="new-claim">File a new claim</button><button class="btn" id="csv-claims">Export CSV</button></div></div>
       <div class="filters">
         <div class="search"><label for="q">Search claims</label><input id="q" type="search" value="${esc(claimFilter.q)}" placeholder="Words, or an ID such as CLM-004"></div>
         <div><label for="fs">Status</label><select id="fs">${opts(['All', ...STATUSES], claimFilter.status)}</select></div>
@@ -436,7 +464,7 @@
           ${first.balanced_summary ? `<div class="editor-note"><b>Balanced answer.</b> ${esc(first.balanced_summary)}</div>` : ''}</section>`;
       }).join('') || '<div class="empty">No bias records yet.</div>'}
       <section style="margin-top:28px"><div class="kicker">AI comparison</div><h3 style="font-size:1.6rem">Tool scores in this sample</h3>
-        <p class="small muted">Scores are 1 to 5, from the fact-check of the Section 3 prompts. The sample is ${M.promptCount} prompts, so these results describe this test only and do not rank the tools in general.</p>
+        <p class="small muted">Scores are 1 to 5, from the fact-check of the research prompts. The sample is ${M.promptCount} prompts, so these results describe this test only and do not rank the tools in general.</p>
         <div class="table-wrap"><table><thead><tr><th>Tool</th><th class="num">Factual accuracy</th><th class="num">Citation quality</th><th class="num">Unsupported claims (count)</th><th class="num">Contextual accuracy</th><th class="num">Consistency</th></tr></thead><tbody>
         ${M.tools.map((t) => `<tr><td><span class="tool-dot" style="background:${TOOL_COLOR[t]}"></span>${esc(t)}</td><td class="num">${avg(t, 'factual_accuracy')}</td><td class="num">${avg(t, 'citation_quality')}</td><td class="num">${sum(t, 'unsupported_claims_count')}</td><td class="num">${avg(t, 'contextual_accuracy')}</td><td class="num">${avg(t, 'consistency')}</td></tr>`).join('')}
         </tbody></table></div>
@@ -525,7 +553,7 @@
       </div>
       ${S.isMemoryOnly() ? '<p class="guard">Browser storage is blocked here, so changes last only until this page reloads.</p>' : ''}
       <section><h3 style="font-size:1.4rem">Prompt and response archive</h3>
-        <p class="small muted">${keys.length} unedited AI responses collected for this project. Screenshots are kept in the evidence folder of the submission.</p>
+        <p class="small muted">${keys.length} unedited AI responses collected during the research, kept exactly as each tool wrote them.</p>
         <div class="filters"><div><label for="d-resp">Response</label><select id="d-resp">${keys.map((k) => `<option value="${esc(k)}">${esc(k.replace('_', ' / '))}</option>`).join('')}</select></div></div>
         <div id="d-show"></div></section>`;
     view.querySelectorAll('[data-csv]').forEach((b) => b.addEventListener('click', () => download(names[b.dataset.csv], S.toCsv(b.dataset.csv))));
@@ -550,20 +578,21 @@
 
   /* AI Claim Analyzer (Week 10): calls the server function, which calls the Gemini API */
   const AI_ENDPOINT = '/api/analyze-claim';
-  const AI_LABEL_COLOR = { Real: '#17a673', Fake: '#a92a24', Suspicious: '#e8a317' };
+  const AI_LABEL_COLOR = { Real: '#15803d', Fake: '#b91c1c', Suspicious: '#d97706' };
   const AI_SAMPLES = [
     'Bangladesh gained independence in 1971.',
     'NASA confirmed that the Padma Bridge can be seen with the naked eye from the Moon.',
     'A new study proves drinking hot lemon water every morning cures dengue in three days.',
   ];
   const aiHistory = [];
+  let pendingClaim = '';
   function aiList(title, items) {
     return items.length ? `<h4 class="ai-h">${esc(title)}</h4><ul class="ai-list">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : '';
   }
   function aiResultCard(d, claim) {
     const r = d.result;
     const color = AI_LABEL_COLOR[r.label] || 'var(--ink)';
-    return `<article class="panel ai-card" aria-live="polite">
+    return `<article class="panel ai-card" style="--c:${color}" aria-live="polite">
       <div class="ai-top">
         <span class="ai-label" style="--c:${color}">${esc(r.label)}</span>
         <div class="ai-conf"><div class="small"><b>AI confidence: ${r.confidence}/100</b> <span class="muted">(${esc(r.band)})</span></div>
@@ -584,7 +613,7 @@
     view.innerHTML = `
       <div class="head"><div><div class="kicker">AI desk &middot; Gemini API</div><h2>AI Claim Analyzer</h2>
       <p class="lede">Paste a news claim or headline. Gemini gives a first-pass label (Real, Fake or Suspicious) with its reasons and what to check. A human reviewer still makes the final call.</p></div></div>
-      <p class="guard" style="font-weight:500"><b>AI suggestion, not a verdict.</b> The confidence number is the model's own estimate, not the chance that the claim is true. The model cannot browse the web and may be out of date.</p>
+      <p class="ai-note"><b>AI suggestion, not a verdict.</b> The confidence number is the model's own estimate, not the chance that the claim is true. The model cannot browse the web and may be out of date.</p>
       <form id="ai-form" class="panel" novalidate>
         <label for="ai-claim">Claim or headline</label>
         <textarea id="ai-claim" maxlength="1500" placeholder="Example: The government announced free Wi-Fi for every village by next month." aria-describedby="ai-count"></textarea>
@@ -659,15 +688,36 @@
     });
     count();
     paintHistory();
+    if (pendingClaim) { box.value = pendingClaim; pendingClaim = ''; count(); document.getElementById('ai-form').requestSubmit(); }
   }
 
   /* Router */
+  const NAV_ICON = {
+    dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
+    claims: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/>',
+    analyzer: '<path d="M11 3l1.9 4.9L18 9.8l-5.1 1.9L11 16.6l-1.9-4.9L4 9.8l5.1-1.9z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
+    sources: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6"/>',
+    news: '<rect x="3" y="4" width="14" height="16" rx="2"/><path d="M17 8h2.5a1.5 1.5 0 0 1 1.5 1.5V18a2 2 0 0 1-2 2M7 8.5h6M7 12h6M7 15.5h4"/>',
+    bias: '<path d="M12 3v17M7 21h10M5 7h14"/><path d="M5 7l-2.5 6a2.6 2.6 0 0 0 5 0zM19 7l-2.5 6a2.6 2.6 0 0 0 5 0z"/>',
+    method: '<path d="M12 3l7.5 3v5.5c0 4.4-3.2 8-7.5 9.5-4.3-1.5-7.5-5.1-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/>',
+    data: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+  };
   const ROUTES = [
-    ['dashboard', 'Dashboard', renderDashboard, 'A1'], ['claims', 'Claims', renderClaims, 'A2'], ['news', 'Fake News', renderNews, 'A3'],
-    ['sources', 'Sources', renderSources, 'A4'], ['bias', 'Bias & Comparison', renderBias, 'A5'], ['analyzer', 'AI Analyzer', renderAnalyzer, 'A6'], ['method', 'Method', renderMethod, 'B1'], ['data', 'Data Desk', renderData, 'B2'],
+    ['dashboard', 'Dashboard', renderDashboard], ['claims', 'Claims', renderClaims], ['analyzer', 'AI Analyzer', renderAnalyzer],
+    ['sources', 'Sources', renderSources], ['news', 'Fake News', renderNews], ['bias', 'Bias & Comparison', renderBias], ['method', 'Method', renderMethod], ['data', 'Data Desk', renderData],
   ];
-  document.getElementById('nav').innerHTML = ROUTES.map(([id, label, , n]) => `<li><a href="#/${id}" data-nav="${id}"><small>${n}</small>${esc(label)}</a></li>`).join('');
-  document.getElementById('ear-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('nav').innerHTML = ROUTES.map(([id, label]) => `<li><a href="#/${id}" data-nav="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[id]}</svg>${esc(label)}</a></li>`).join('');
+  /* Mobile menu */
+  const side = document.getElementById('side'), menuBtn = document.getElementById('menu-btn'), scrimNav = document.getElementById('scrim-nav');
+  function setMenu(open) {
+    side.classList.toggle('open', open);
+    scrimNav.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    if (open) { const cur = side.querySelector('[aria-current="page"]') || side.querySelector('a'); if (cur) cur.focus(); }
+  }
+  menuBtn.addEventListener('click', () => setMenu(!side.classList.contains('open')));
+  scrimNav.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && side.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
   function render() {
     const id = (location.hash.replace('#/', '') || 'dashboard').split('?')[0];
     const route = ROUTES.find((r) => r[0] === id) || ROUTES[0];
@@ -682,7 +732,7 @@
     }
     window.scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', () => { closeDrawer(); render(); });
+  window.addEventListener('hashchange', () => { closeDrawer(); if (side.classList.contains('open')) setMenu(false); render(); });
   let lastWidth = window.innerWidth;
   window.addEventListener('resize', () => {
     clearTimeout(render.resize);
