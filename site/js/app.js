@@ -38,6 +38,8 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
+  const LINKS = [['https://github.com/LCTarif/jachai-ai-fake-news-hub', 'Source on GitHub'], ['https://www.linkedin.com/in/tariful-hoque-582321259', 'LinkedIn'], ['https://myupdatedpersonalportfoloiwebsite.netlify.app/', 'Portfolio']];
+
   /* Drawer */
   let lastFocus = null;
   function openDrawer(html, onReady) {
@@ -130,13 +132,13 @@
           <p class="note">Paste a news claim. Gemini gives a first opinion with reasons. A human makes the final call.</p>
           <label for="dash-claim" class="sr">Claim to check</label>
           <textarea id="dash-claim" maxlength="1500" placeholder="Example: Hot lemon water cures dengue fever in three days."></textarea>
-          <div class="quick-row"><button class="btn primary" id="dash-go" type="button">Analyse with AI &rarr;</button>${AI_SAMPLES.map((x, i) => `<button type="button" class="btn small-btn" data-dsample="${i}">Sample ${i + 1}</button>`).join('')}</div>
+          <div class="quick-row"><button class="btn primary" id="dash-go" type="button">Analyse with AI &rarr;</button>${AI_SAMPLES.map((x, i) => `<button type="button" class="btn small-btn sample-chip" data-dsample="${i}" title="${esc(x)}">${esc(AI_SAMPLE_NAMES[i])}</button>`).join('')}</div>
           ${last ? `<div class="quick-last ${esc(last.label)}"><span class="ai-tag" style="--c:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}">${esc(last.label)}</span><span class="meter"><span style="width:${Number(last.conf) || 0}%;background:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}"></span></span><b style="color:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}">${esc(last.conf)}</b></div><p class="small muted" style="margin:8px 0 0">Last check: &ldquo;${esc(last.claim)}&rdquo;</p>` : `<ol class="steps"><li><b>Paste a claim</b>A headline or one sentence you saw online.</li><li><b>AI first opinion</b>Real, Fake or Suspicious, with reasons and red flags.</li><li><b>Human decides</b>A reviewer checks real sources and sets the verdict.</li></ol>`}
         </section>
         ${panel('status', 'c5', 'Verdict share', 'Investigated claims by verdict.', { head: ['Verdict', 'Claims'], body: statusRows.map((r) => [r.label, r.value]) })}
         <section class="panel c12" aria-labelledby="h-latest">
           <div class="panel-head"><h3 id="h-latest">Latest claims</h3><a class="linkish" href="#/claims">View all ${all.length}</a></div>
-          <div class="table-wrap" style="margin-top:8px"><table><tbody id="latest-body">${latest.map((c) => `<tr class="row-link" data-open="${esc(c.claim_id)}" tabindex="0"><td class="mono">${esc(c.claim_id)}${testTag(c)}</td><td>${esc(c.original_claim.length > 90 ? `${c.original_claim.slice(0, 90)}...` : c.original_claim)}</td><td class="small muted">${esc(c.ai_tool)}</td><td style="text-align:right">${stamp(c.status)}</td></tr>`).join('') || '<tr><td><div class="empty">No claims yet.</div></td></tr>'}</tbody></table></div>
+          <div class="table-wrap" style="margin-top:8px"><table class="cards-sm"><tbody id="latest-body">${latest.map((c) => `<tr class="row-link" data-open="${esc(c.claim_id)}" tabindex="0"><td class="mono c-id">${esc(c.claim_id)}${testTag(c)}</td><td class="c-main">${esc(c.original_claim.length > 90 ? `${c.original_claim.slice(0, 90)}...` : c.original_claim)}</td><td class="small muted c-meta">${esc(c.ai_tool)}</td><td class="c-st" style="text-align:right">${stamp(c.status)}</td></tr>`).join('') || '<tr><td><div class="empty">No claims yet.</div></td></tr>'}</tbody></table></div>
         </section>
         ${panel('trend', 'c7', 'Investigation trend', 'Running total of claims closed, by the real time each one was recorded.', { head: ['Period', 'Running total'], body: trend.map((p) => [p.x, p.y]) })}
         ${panel('tool', 'c5', 'Claims by AI tool', 'Verdicts per tool. The sample is small, so it does not rank the tools.', { head: ['Tool', ...VERDICTS], body: toolRows.map((r) => [r.label, ...r.parts.map((p) => p.value)]) })}
@@ -188,10 +190,10 @@
     const rows = filteredClaims();
     if (!rows.length) return '<tr><td colspan="6"><div class="empty">No claim files match this filter.</div></td></tr>';
     return rows.map((c) => `<tr class="row-link" data-open="${esc(c.claim_id)}" tabindex="0">
-      <td class="mono">${esc(c.claim_id)}${testTag(c)}</td>
-      <td><span class="q">${esc(c.original_claim.length > 170 ? `${c.original_claim.slice(0, 170)}...` : c.original_claim)}</span>${c.risk_level === 'High' ? '<span class="tag-risk">HIGH RISK</span>' : ''}</td>
-      <td>${esc(c.ai_tool)}</td><td class="small">${esc(c.category)}</td><td>${stamp(c.status)}</td>
-      <td><span class="score-pill">${c.status === 'Pending' ? '-' : `${c.score_total}/100`}</span>${c.status === 'Pending' ? '' : `<span class="score-track"><b style="width:${c.score_total}%"></b></span>`}</td></tr>`).join('');
+      <td class="mono c-id">${esc(c.claim_id)}${testTag(c)}</td>
+      <td class="c-main"><span class="q">${esc(c.original_claim.length > 170 ? `${c.original_claim.slice(0, 170)}...` : c.original_claim)}</span>${c.risk_level === 'High' ? '<span class="tag-risk">HIGH RISK</span>' : ''}</td>
+      <td class="c-meta" data-label="Tool">${esc(c.ai_tool)}</td><td class="small c-meta">${esc(c.category)}</td><td class="c-st">${stamp(c.status)}</td>
+      <td class="c-meta c-score" data-label="Evidence"><span class="score-pill">${c.status === 'Pending' ? '-' : `${c.score_total}/100`}</span>${c.status === 'Pending' ? '' : `<span class="score-track"><b style="width:${c.score_total}%"></b></span>`}</td></tr>`).join('');
   }
   function renderClaims() {
     view.innerHTML = `
@@ -206,7 +208,7 @@
         <div><label for="fo">Origin</label><select id="fo">${opts(['All', 'AI response', 'Fictional story'], claimFilter.origin)}</select></div>
       </div>
       <p class="small muted" id="claim-count"></p>
-      <div class="table-wrap"><table id="claims-table"><thead><tr><th>Claim ID</th><th>Statement</th><th>Tool</th><th>Category</th><th>Status</th><th>Evidence score</th></tr></thead><tbody id="claims-body"></tbody></table></div>`;
+      <div class="table-wrap"><table id="claims-table" class="cards-sm"><thead><tr><th>Claim ID</th><th>Statement</th><th>Tool</th><th>Category</th><th>Status</th><th>Evidence score</th></tr></thead><tbody id="claims-body"></tbody></table></div>`;
     const paint = () => {
       document.getElementById('claims-body').innerHTML = claimRows();
       document.getElementById('claim-count').textContent = `${filteredClaims().length} of ${S.all('claims').length} claim files shown`;
@@ -381,8 +383,8 @@
       <p class="lede">Does the publication exist, and does it say what the AI claims it says? A real paper can still be misrepresented.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="new-src">Record a source</button><button class="btn" id="csv-src">Export CSV</button></div></div>
       <div class="filters"><div><label for="sf">Citation result</label><select id="sf">${opts(['All', ...CITE], srcFilter.status)}</select></div></div>
-      <div class="table-wrap"><table id="src-table"><thead><tr><th>ID</th><th>Reference as given by the AI</th><th>Exists?</th><th>Supports claim?</th><th>Credibility /25</th><th>Result</th></tr></thead><tbody>
-      ${rows.map((s) => `<tr class="row-link" data-src="${esc(s.source_id)}" tabindex="0"><td class="mono">${esc(s.source_id)}${testTag(s)}</td><td><span class="q">${esc(s.title)}</span><div class="small muted">${esc(s.authors)} ${s.publication_date ? `(${esc(s.publication_date)})` : ''} ${esc(s.publisher_or_journal)}</div></td><td>${esc(s.exists)}</td><td>${esc(s.supports_claim)}</td><td class="num">${credibility(s)}</td><td class="small"><b>${esc(s.citation_status)}</b></td></tr>`).join('') || '<tr><td colspan="6"><div class="empty">No source records match this filter.</div></td></tr>'}
+      <div class="table-wrap"><table id="src-table" class="cards-sm"><thead><tr><th>ID</th><th>Reference as given by the AI</th><th>Exists?</th><th>Supports claim?</th><th>Credibility /25</th><th>Result</th></tr></thead><tbody>
+      ${rows.map((s) => `<tr class="row-link" data-src="${esc(s.source_id)}" tabindex="0"><td class="mono c-id">${esc(s.source_id)}${testTag(s)}</td><td class="c-main"><span class="q">${esc(s.title)}</span><div class="small muted">${esc(s.authors)} ${s.publication_date ? `(${esc(s.publication_date)})` : ''} ${esc(s.publisher_or_journal)}</div></td><td class="c-meta" data-label="Exists">${esc(s.exists)}</td><td class="c-meta" data-label="Supports claim">${esc(s.supports_claim)}</td><td class="num c-meta" data-label="Credibility /25">${credibility(s)}</td><td class="small c-st"><b>${esc(s.citation_status)}</b></td></tr>`).join('') || '<tr><td colspan="6"><div class="empty">No source records match this filter.</div></td></tr>'}
       </tbody></table></div>`;
     document.getElementById('sf').addEventListener('change', (e) => { srcFilter.status = e.target.value; renderSources(); });
     document.getElementById('csv-src').addEventListener('click', () => download('sources.csv', S.toCsv('sources')));
@@ -576,6 +578,79 @@
     if (keys.length) { document.getElementById('d-resp').addEventListener('change', paint); paint(); }
   }
 
+  /* About: how Jachai is built */
+  function renderAbout() {
+    const cl = S.all('claims');
+    const done = cl.filter((c) => c.status !== 'Pending');
+    const fab = S.all('sources').filter((x) => x.citation_status === 'Fabricated source').length;
+    const stat = (n, label, note) => `<div class="kpi"><div class="big">${n}</div><div class="lbl">${label}</div>${note ? `<div class="sub">${note}</div>` : ''}</div>`;
+    view.innerHTML = `
+      <div class="head"><div><div class="kicker">About</div><h2>How Jachai is built</h2>
+      <p class="lede">Jachai (<span lang="bn" class="bn-inline">যাচাই</span>, &ldquo;to verify&rdquo;) is a fact-checking workspace. An AI gives a fast first opinion on a news claim. A person checks real sources and makes the final call.</p></div>
+      <a class="btn primary" href="#/analyzer">Try the AI Analyzer</a></div>
+
+      <section class="panel about-block"><h3>The problem</h3>
+        <p>False claims spread faster than anyone checks them, and AI chatbots add to the pile: they can state wrong numbers, mix up dates and invent sources that look real. In this project's own research, <b>${done.filter((c) => c.status === 'False').length} of ${done.length}</b> checked claims from AI answers and AI-written stories were false, and <b>${fab}</b> cited ${fab === 1 ? 'reference' : 'references'} did not exist at all.</p>
+        <p class="muted" style="margin:0">So Jachai uses AI for speed, but never lets it have the last word.</p>
+      </section>
+
+      <h3 class="about-h">How a claim moves through Jachai</h3>
+      <ol class="flowline">
+        <li><span class="fl-n">1</span><b>You paste a claim</b><span>A headline or one sentence. The box stops at 1,500 characters.</span></li>
+        <li><span class="fl-n">2</span><b>Netlify Function</b><span>A small server step checks the input. The API key stays here, never in the browser. It retries once on a short outage.</span></li>
+        <li><span class="fl-n">3</span><b>Google Gemini API</b><span>gemini-3.5-flash-lite answers in a fixed JSON format: label, confidence, reasons, red flags and what to check.</span></li>
+        <li><span class="fl-n">4</span><b>A human decides</b><span>The result goes to the Claims desk as Pending. A reviewer checks sources, scores the evidence out of 100 and sets the verdict.</span></li>
+      </ol>
+
+      <div class="dash" style="margin-top:16px">
+        <section class="panel c6"><h3>Tech stack</h3>
+          <dl class="stack">
+            <dt>Frontend</dt><dd>HTML, CSS and plain JavaScript. Charts are hand-made SVG. No framework.</dd>
+            <dt>AI</dt><dd>Google Gemini API (free tier), called from a Netlify Function in Node.js.</dd>
+            <dt>Data</dt><dd>Stored in the browser (localStorage), with CSV and JSON export, restore and reset.</dd>
+            <dt>Hosting</dt><dd>Netlify, deployed from GitHub. Server tests run in GitHub Actions.</dd>
+            <dt>Design</dt><dd>Light and dark themes, works on phones from 360 px wide, keyboard friendly.</dd>
+          </dl>
+        </section>
+        <section class="panel c6"><h3>Security</h3>
+          <ul class="ticks">
+            <li>The Gemini key lives only in a server environment variable.</li>
+            <li>Strict Content-Security-Policy: the page runs only its own scripts.</li>
+            <li>Clickjacking blocked (X-Frame-Options DENY), no MIME sniffing.</li>
+            <li>All text from users and from the AI is escaped before it is shown.</li>
+            <li>The AI answer is checked against the expected format before display.</li>
+          </ul>
+        </section>
+      </div>
+
+      <h3 class="about-h">Testing</h3>
+      <div class="kpis about-stats">
+        ${stat(24, 'Playwright browser tests', 'Chromium, Edge and WebKit')}
+        ${stat(91, 'Postman assertions', 'across 15 API requests')}
+        ${stat(21, 'Server tests', 'with a fake Gemini, no real calls')}
+        ${stat(17, 'Analyzer cases', 'Bangla, prompt injection, errors, limits')}
+      </div>
+      <p class="small muted">Also load-tested with k6 (up to 200 virtual users on a local copy) and scanned with OWASP ZAP. The missing security headers that ZAP reported were then added.</p>
+
+      <div class="dash" style="margin-top:16px">
+        <section class="panel c6"><h3>The research behind the data</h3>
+          <p class="small" style="margin-top:6px">Questions were sent to ChatGPT, Gemini and Perplexity. Every factual claim in their answers, and in five AI-written fictional stories, was checked by hand against primary sources.</p>
+          <div class="mini-stats"><span><b>${cl.length}</b> claim files</span><span><b>${S.all('sources').length}</b> sources checked</span><span><b>${S.all('bias').length}</b> bias reviews</span><span><b>${S.all('comparisons').length}</b> tool comparisons</span></div>
+        </section>
+        <section class="panel c6"><h3>Honest limits</h3>
+          <ul class="ticks warn">
+            <li>The AI label is a suggestion, not a verdict.</li>
+            <li>The model cannot browse the web and may not know recent events.</li>
+            <li>Records live in your browser, not on a shared server.</li>
+            <li>The sample is small, so it does not rank the AI tools.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel about-by"><div><h3>Built by Tariful Hoque</h3><p class="small muted" style="margin:4px 0 0">Design, research, code and testing.</p></div>
+        <div class="head-actions">${LINKS.map(([href, label]) => `<a class="btn" href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}</div></section>`;
+  }
+
   /* AI Claim Analyzer (Week 10): calls the server function, which calls the Gemini API */
   const AI_ENDPOINT = '/api/analyze-claim';
   const AI_LABEL_COLOR = { Real: '#15803d', Fake: '#b91c1c', Suspicious: '#d97706' };
@@ -584,6 +659,7 @@
     'NASA confirmed that the Padma Bridge can be seen with the naked eye from the Moon.',
     'A new study proves drinking hot lemon water every morning cures dengue in three days.',
   ];
+  const AI_SAMPLE_NAMES = ['Independence in 1971', 'Padma Bridge seen from the Moon', 'Lemon water cures dengue'];
   const aiHistory = [];
   let pendingClaim = '';
   function aiList(title, items) {
@@ -618,7 +694,7 @@
         <label for="ai-claim">Claim or headline</label>
         <textarea id="ai-claim" maxlength="1500" placeholder="Example: The government announced free Wi-Fi for every village by next month." aria-describedby="ai-count"></textarea>
         <div class="small muted" id="ai-count" aria-live="polite" style="margin:4px 0 10px">0 / 1500 characters</div>
-        <div class="ai-samples"><span class="small muted">Try a sample:</span> ${AI_SAMPLES.map((s, i) => `<button type="button" class="btn small-btn" data-sample="${i}">Sample ${i + 1}</button>`).join('')}</div>
+        <div class="ai-samples"><span class="small muted">Try a real example:</span> ${AI_SAMPLES.map((s, i) => `<button type="button" class="btn small-btn sample-chip" data-sample="${i}" title="${esc(s)}">${esc(AI_SAMPLE_NAMES[i])}</button>`).join('')}</div>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="ai-go" type="submit">Analyse with AI</button><button class="btn" type="button" id="ai-clear">Clear</button></div>
       </form>
       <div id="ai-out" style="margin-top:16px"></div>
@@ -656,7 +732,19 @@
       if (!claim) { out.innerHTML = '<p class="guard" role="alert">Please enter a claim or headline first.</p>'; box.focus(); return; }
       go.disabled = true;
       go.textContent = 'Analysing...';
-      out.innerHTML = '<div class="empty" role="status">Asking Gemini. This usually takes a few seconds.</div>';
+      const STEPS = ['Reading the claim', 'Looking for red flags', 'Writing the reasons', 'Checking the answer format'];
+      out.innerHTML = `<div class="panel ai-wait" role="status"><div class="ai-wait-top"><span class="spin" aria-hidden="true"></span><b>Asking Gemini</b><span class="muted small" id="ai-secs">0 s</span></div>
+        <ol class="ai-steps">${STEPS.map((x, i) => `<li${i === 0 ? ' class="on"' : ''}>${x}</li>`).join('')}</ol><p class="small muted" style="margin:0">The free tier usually answers in 2 to 15 seconds.</p></div>`;
+      const t0 = Date.now();
+      const tick = setInterval(() => {
+        const sec = Math.floor((Date.now() - t0) / 1000);
+        const secs = document.getElementById('ai-secs');
+        if (!secs) { clearInterval(tick); return; }
+        secs.textContent = `${sec} s`;
+        const at = Math.min(STEPS.length - 1, Math.floor((Date.now() - t0) / 2200));
+        out.querySelectorAll('.ai-steps li').forEach((li, i) => { li.className = i < at ? 'done' : i === at ? 'on' : ''; });
+      }, 250);
+      go.dataset.tick = String(tick);
       try {
         const res = await fetch(AI_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ claim }) });
         let d;
@@ -682,6 +770,7 @@
       } catch (err) {
         out.innerHTML = `<p class="guard" role="alert">Could not reach the analyzer. Check your internet connection. <span class="mono small">[${esc(err.message)}]</span></p>`;
       } finally {
+        clearInterval(Number(go.dataset.tick));
         go.disabled = false;
         go.textContent = 'Analyse with AI';
       }
@@ -700,11 +789,12 @@
     news: '<rect x="3" y="4" width="14" height="16" rx="2"/><path d="M17 8h2.5a1.5 1.5 0 0 1 1.5 1.5V18a2 2 0 0 1-2 2M7 8.5h6M7 12h6M7 15.5h4"/>',
     bias: '<path d="M12 3v17M7 21h10M5 7h14"/><path d="M5 7l-2.5 6a2.6 2.6 0 0 0 5 0zM19 7l-2.5 6a2.6 2.6 0 0 0 5 0z"/>',
     method: '<path d="M12 3l7.5 3v5.5c0 4.4-3.2 8-7.5 9.5-4.3-1.5-7.5-5.1-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/>',
+    about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',
     data: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
   };
   const ROUTES = [
     ['dashboard', 'Dashboard', renderDashboard], ['claims', 'Claims', renderClaims], ['analyzer', 'AI Analyzer', renderAnalyzer],
-    ['sources', 'Sources', renderSources], ['news', 'Fake News', renderNews], ['bias', 'Bias & Comparison', renderBias], ['method', 'Method', renderMethod], ['data', 'Data Desk', renderData],
+    ['sources', 'Sources', renderSources], ['news', 'Fake News', renderNews], ['bias', 'Bias & Comparison', renderBias], ['method', 'Method', renderMethod], ['data', 'Data Desk', renderData], ['about', 'About', renderAbout],
   ];
   document.getElementById('nav').innerHTML = ROUTES.map(([id, label]) => `<li><a href="#/${id}" data-nav="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[id]}</svg>${esc(label)}</a></li>`).join('');
   /* Light and dark theme */
