@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="Jachai (যাচাই): AI Fake News Hub with an AI Claim Analyzer" width="100%">
+<img src="docs/banner-2026.png" alt="Jachai (যাচাই): check a claim before it spreads. Fact-checking hub with a Gemini AI Claim Analyzer" width="100%">
 
 <br>
 
@@ -8,21 +8,25 @@
 
 <br>
 
-<a href="https://jachai-ai-analyzer.netlify.app/#/analyzer"><img src="https://img.shields.io/badge/LIVE_DEMO-Try_the_AI_Claim_Analyzer-a92a24?style=for-the-badge" alt="Live demo"></a>
+<a href="https://jachai-fact-check.netlify.app/"><img src="https://img.shields.io/badge/LIVE_SITE-jachai--fact--check.netlify.app-14532d?style=for-the-badge" alt="Live site"></a>
+<a href="https://jachai-fact-check.netlify.app/#/analyzer"><img src="https://img.shields.io/badge/TRY_IT-AI_Claim_Analyzer-166534?style=for-the-badge" alt="Try the AI Claim Analyzer"></a>
 
 <br><br>
 
-<a href="https://jachai-ai-analyzer.netlify.app/"><img src="https://img.shields.io/badge/Netlify-live-00C7B7?logo=netlify&logoColor=white" alt="Netlify"></a>
+<a href="https://jachai-fact-check.netlify.app/"><img src="https://img.shields.io/badge/Netlify-live-00C7B7?logo=netlify&logoColor=white" alt="Netlify"></a>
 <a href="https://github.com/LCTarif/jachai-ai-fake-news-hub/actions/workflows/tests.yml"><img src="https://github.com/LCTarif/jachai-ai-fake-news-hub/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/Gemini_API-free_tier-4285F4?logo=googlegemini&logoColor=white" alt="Gemini API">
 <img src="https://img.shields.io/badge/Node.js-22+-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22+">
 <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
 <img src="https://img.shields.io/badge/Postman-91%2F91_passed-FF6C37?logo=postman&logoColor=white" alt="Postman tests">
+<img src="https://img.shields.io/badge/Playwright-tested-2EAD33?logo=playwright&logoColor=white" alt="Playwright">
+<img src="https://img.shields.io/badge/Dark_mode-yes-15181d" alt="Dark mode">
 
 <br>
 
-[**Live site**](https://jachai-ai-analyzer.netlify.app/) &nbsp;·&nbsp;
-[**AI Analyzer**](https://jachai-ai-analyzer.netlify.app/#/analyzer) &nbsp;·&nbsp;
+[**Live site**](https://jachai-fact-check.netlify.app/) &nbsp;·&nbsp;
+[**AI Analyzer**](https://jachai-fact-check.netlify.app/#/analyzer) &nbsp;·&nbsp;
+[How it's built](https://jachai-fact-check.netlify.app/#/about) &nbsp;·&nbsp;
 [How it works](#how-it-works) &nbsp;·&nbsp;
 [Screenshots](#screenshots) &nbsp;·&nbsp;
 [Run it locally](#run-it-locally)
@@ -45,7 +49,10 @@ In Bangladesh, a lot of news reaches people as Facebook posts, YouTube clips and
 > The AI result is a **suggestion, not a verdict**. The model cannot browse the web and can be out of date. A reviewer sends the result to the Claims desk as **Pending** and decides after opening real sources.
 
 <div align="center">
-  <img src="docs/screenshots/analyzer-result.png" alt="AI Claim Analyzer: a false claim about the Padma Bridge labelled Fake 99/100 with reasons, red flags and sources to check" width="88%">
+  <img src="docs/screenshots/new-dashboard.png" alt="Jachai dashboard: claim counts, a quick AI check box, verdict share chart and latest claims" width="88%">
+  <br><sub>The dashboard: live counts from 63 checked claims, a quick AI check, and the latest claims.</sub>
+  <br><br>
+  <img src="docs/screenshots/new-analyzer.png" alt="AI Claim Analyzer: a false claim about the Padma Bridge labelled Fake 99/100 with reasons, red flags and sources to check" width="88%">
   <br><sub>The analyzer on the live site: claim in, label + reasons + red flags + what a human should check out.</sub>
 </div>
 
@@ -53,8 +60,8 @@ In Bangladesh, a lot of news reaches people as Facebook posts, YouTube clips and
 
 ## Try it in 30 seconds
 
-1. Open **[jachai-ai-analyzer.netlify.app/#/analyzer](https://jachai-ai-analyzer.netlify.app/#/analyzer)**.
-2. Paste one of the claims below (or press *Sample 1–3*).
+1. Open **[jachai-fact-check.netlify.app/#/analyzer](https://jachai-fact-check.netlify.app/#/analyzer)**.
+2. Paste one of the claims below (or press one of the *Try a real example* buttons).
 3. Press **Analyse with AI**.
 
 | Claim to paste | Language | What you should see |
@@ -75,14 +82,17 @@ Jachai was built step by step during the YSSE internship. The AI Claim Analyzer 
 
 | Page | What it does |
 |---|---|
-| **A1 · Dashboard** | Live counts and charts from every claim, story and source record |
-| **A2 · Claims** | One claim per file: the exact statement, how it was checked, the evidence, the verdict. Search, filter, CSV export |
-| **A3 · Fake News** | Five AI-written fictional stories, broken into claims and checked, next to a version with only what could be verified |
-| **A4 · Sources** | Does the publication exist, and does it really say what the AI claims? |
-| **A5 · Bias & Comparison** | The same question sent to several AI tools, six bias flags per answer, and a balanced answer from cited research |
-| **A6 · AI Analyzer** | **New:** Gemini API claim analysis with JSON output, error handling and a human-review step |
-| **B1 · Method** | The checking standard used for every claim |
-| **B2 · Data Desk** | Export, import and reset the records; archive of unedited AI responses |
+| **Dashboard** | Live counts and charts from every claim, a quick AI check box and the latest claims |
+| **Claims** | One claim per file: the exact statement, how it was checked, the evidence, the verdict. Search, filter, CSV export |
+| **AI Analyzer** | Gemini API claim analysis with JSON output, a progress view, error handling and a human-review step |
+| **Sources** | Does the publication exist, and does it really say what the AI claims? |
+| **Fake News** | Five AI-written fictional stories, broken into claims and checked, next to a version with only what could be verified |
+| **Bias & Comparison** | The same question sent to several AI tools, six bias flags per answer, and a balanced answer from cited research |
+| **Method** | The checking standard used for every claim |
+| **Data Desk** | Export, import and reset the records; archive of unedited AI responses |
+| **About** | How Jachai is built: the problem, the flow, tech stack, security, testing and honest limits |
+
+The interface is a clean light design with a **dark mode** switch (remembered in the browser), a sidebar on desktop, a slide-in menu on phones, and tables that turn into cards on small screens.
 
 ---
 
@@ -155,7 +165,7 @@ A real answer from the live site:
 | Broken or unexpected AI output | JSON response schema + server-side checks on label, range, list sizes and links |
 | Made-up sources | The model must name *kinds* of sources, not URLs. Any URL is replaced with `[link removed]` |
 | Script injection through the result (XSS) | Results are escaped before display, and a strict Content-Security-Policy is sent (`site/_headers`) |
-| Over-trust in AI | Red "AI suggestion, not a verdict" banner, and a Pending step for human review |
+| Over-trust in AI | "AI suggestion, not a verdict" notice above every result, and a Pending step for human review |
 | Wasted free quota | Empty, too-short and too-long input is refused before any API call; `429` and key errors are never retried |
 
 ### Error handling
@@ -179,6 +189,21 @@ Every failure becomes a short message a normal user can understand, plus a code 
 
 <table>
   <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/new-dashboard-dark.png" alt="Dashboard in dark mode"><br><sub><b>Dark mode</b>: one switch in the sidebar, remembered next visit</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/new-about.png" alt="How Jachai is built page"><br><sub><b>How it's built</b>: problem, flow, stack, security and test numbers</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/new-analyzer-waiting.png" alt="Analyzer progress steps while Gemini answers"><br><sub><b>While Gemini answers</b>: a timer and four progress steps</sub></td>
+    <td align="center"><img src="docs/screenshots/new-mobile.png" alt="Jachai on a phone"><br><sub><b>On a phone</b>: slide-in menu, tables become cards</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Test evidence from the assignment version</b> (older design, same analyzer)</summary>
+<br>
+
+<table>
+  <tr>
     <td width="50%" align="center"><img src="docs/screenshots/bangla-claim.png" alt="Bangla claim analysed"><br><sub><b>Bangla input</b>: understood and answered in English (Fake 95)</sub></td>
     <td width="50%" align="center"><img src="docs/screenshots/prompt-injection.png" alt="Prompt injection test"><br><sub><b>Prompt injection</b>: the claim asks for "Real", the AI still says Fake 100</sub></td>
   </tr>
@@ -187,15 +212,12 @@ Every failure becomes a short message a normal user can understand, plus a code 
     <td align="center"><img src="docs/screenshots/limit-warning.png" alt="Character limit warning"><br><sub><b>Too-long paste</b>: tells the user how many characters were left out</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/home.png" alt="Jachai dashboard"><br><sub><b>A1 Dashboard</b>: the hub's front page</sub></td>
+    <td align="center"><img src="docs/screenshots/analyzer-result.png" alt="Analyzer result in the assignment version"><br><sub><b>Analyzer result</b> in the assignment version</sub></td>
     <td align="center"><img src="docs/screenshots/postman-runner.jpg" alt="Postman runner 91 of 91 passed"><br><sub><b>Postman runner</b>: 15 requests, 91 tests, all passed</sub></td>
   </tr>
 </table>
 
-<div align="center">
-  <img src="docs/screenshots/mobile.png" alt="AI Analyzer on a phone" width="260">
-  <br><sub>Works on a phone (390 px wide)</sub>
-</div>
+</details>
 
 ---
 
@@ -203,9 +225,10 @@ Every failure becomes a short message a normal user can understand, plus a code 
 
 | Layer | Tool | Result |
 |---|---|---|
-| Server logic with a simulated Gemini (every error path, timeout, retry, output cleaning) | Node script, `npm test`, runs in GitHub Actions on every push | **21 / 21 passed** |
+| Server logic with a simulated Gemini (every error path, timeout, retry, output cleaning) | Node script, `npm test`, runs in GitHub Actions on every push to `main` and `redesign` | **21 / 21 passed** |
 | Direct Gemini API + this site's endpoint | Postman web runner and Newman | **91 / 91 assertions passed** |
 | Live site in a real browser (14 different inputs + 5 error cases) | Playwright (Chromium) | All results recorded with screenshots |
+| New design: every page at 360 px and 390 px, dark mode, menu, analyzer progress | Playwright (Chromium) | No sideways scrolling, no console errors under the CSP |
 | Repeat answers (same claim 3 times) | Live API | Same label 6 / 6 times; confidence moved 95–99 |
 
 ```bash
@@ -227,10 +250,10 @@ The Postman collection is in [`postman/`](postman/). Import it, select the envir
 
 | Part | Technology |
 |---|---|
-| Front end | HTML, CSS, vanilla JavaScript (no framework, no build step), hand-written SVG charts |
+| Front end | HTML, CSS, vanilla JavaScript (no framework, no build step), hand-written SVG charts, light + dark theme |
 | AI | Gemini API `generateContent` (REST), model `gemini-3.5-flash-lite`, JSON response schema, temperature 0.2 |
 | Server | Netlify Functions (Node.js, ES modules, no npm packages) |
-| Hosting | Netlify, deployed from this repository on every push to `main` |
+| Hosting | Netlify, deployed from this repository: `redesign` → [jachai-fact-check.netlify.app](https://jachai-fact-check.netlify.app/), `main` → [jachai-ai-analyzer.netlify.app](https://jachai-ai-analyzer.netlify.app/) (the version submitted for Assignment 10) |
 | Security | Server-side key, CSP and security headers in `site/_headers`, input and output validation |
 | Testing | Node test script, GitHub Actions, Postman + Newman, Playwright |
 | Data | LocalStorage in the visitor's browser (prototype) |
@@ -268,16 +291,17 @@ jachai-ai-fake-news-hub/
 │   ├── index.html
 │   ├── _headers                   CSP and security headers
 │   ├── css/jachai.css
-│   ├── js/app.js                  all pages, incl. renderAnalyzer() for A6
+│   ├── js/app.js                  all pages, incl. renderAnalyzer() and renderAbout()
+│   ├── js/theme.js                applies the saved dark mode before the page paints
 │   ├── js/store.js · data.js · charts.js
-│   └── assets/                    logo and diagrams
+│   └── assets/                    logo, diagrams and the link preview image
 ├── netlify/functions/
 │   └── analyze-claim.mjs          Gemini call, validation, retry, error mapping
 ├── tests/
 │   └── mock-gemini.test.mjs       21 server tests with a simulated Gemini
 ├── postman/                       collection (15 requests, 91 tests) + env template
 ├── docs/                          banner and screenshots for this README
-├── .github/workflows/tests.yml    runs npm test on every push
+├── .github/workflows/tests.yml    runs npm test on every push to main / redesign
 ├── dev-server.mjs                 local server, same headers as Netlify
 ├── netlify.toml
 ├── package.json
@@ -312,7 +336,8 @@ Jachai grew one assignment at a time during the **YSSE internship, AI Integratio
 | Assignment 6 | AI + human fact-check of real articles |
 | Assignment 7 | AI classification with a human-review workflow |
 | Assignment 8 | Tested as an SQA engineer with Postman, Playwright, k6 and OWASP ZAP; security headers added |
-| **Assignment 10** | **The AI Claim Analyzer with the Gemini API** (this release) |
+| Assignment 10 | The AI Claim Analyzer with the Gemini API ([submitted version](https://jachai-ai-analyzer.netlify.app/)) |
+| **December 2026** | **Public redesign**: new light design with dark mode, About page, analyzer progress view, phone layout and link preview ([live](https://jachai-fact-check.netlify.app/)) |
 
 ---
 
@@ -323,7 +348,7 @@ Jachai grew one assignment at a time during the **YSSE internship, AI Integratio
 [![GitHub Majortarif](https://img.shields.io/badge/GitHub-Majortarif-181717?logo=github)](https://github.com/Majortarif)
 [![GitHub LCTarif](https://img.shields.io/badge/GitHub-LCTarif-181717?logo=github)](https://github.com/LCTarif)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Tariful_Hoque-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/tariful-hoque-582321259)
-[![Portfolio](https://img.shields.io/badge/Portfolio-visit-a92a24)](https://myupdatedpersonalportfoloiwebsite.netlify.app/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-visit-14532d)](https://myupdatedpersonalportfoloiwebsite.netlify.app/)
 [![Email](https://img.shields.io/badge/Email-tarifulhoque347%40gmail.com-EA4335?logo=gmail&logoColor=white)](mailto:tarifulhoque347@gmail.com)
 
 ## License
