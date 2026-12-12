@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/jachai.css">
+<script src="js/theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#view">Skip to content</a>
@@ -25,12 +26,14 @@
       <span class="name">Jachai</span><span class="bn" lang="bn">যাচাই</span>
     </a>
     <nav class="sections" aria-label="Sections"><ul id="nav"></ul></nav>
+    <button class="theme-btn" id="theme-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark mode</span><span class="sw" aria-hidden="true"></span></button>
     <div class="side-note">AI gives suggestions only.<br>A human makes the final call.</div>
   </aside>
   <div class="maincol">
     <header class="topbar">
       <button class="menu-btn" id="menu-btn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <a class="brand" href="#/dashboard"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="name">Jachai</span><span class="bn" lang="bn">যাচাই</span></a>
+      <button class="theme-icon" id="theme-btn-m" type="button" aria-pressed="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     </header>
     <main id="view" tabindex="-1"></main>
     <footer>

@@ -99,7 +99,7 @@
     const statusRows = VERDICTS.map((v) => ({ label: v, value: count(v), color: VERDICT_COLOR[v] }));
     const toolRows = M.tools.map((t) => ({ label: t, parts: VERDICTS.map((v) => ({ key: v, value: cs.filter((c) => c.ai_tool === t && c.status === v).length, color: VERDICT_COLOR[v] })) }));
     const halluc = cs.filter((c) => c.origin === 'AI response' && (c.status === 'False' || c.status === 'Misleading'));
-    const hallucRows = M.hallucinationTypes.map((t) => ({ label: t, value: halluc.filter((c) => c.hallucination_type === t).length, color: '#475569' }));
+    const hallucRows = M.hallucinationTypes.map((t) => ({ label: t, value: halluc.filter((c) => c.hallucination_type === t).length, color: 'var(--unverifiable)' }));
     const srcRows = CITE.map((c) => ({ label: c, value: srcs.filter((s) => s.citation_status === c).length, color: CITE_COLOR[c] }));
     const trend = trendPoints(cs);
     const tests = S.testRowCount();
@@ -707,6 +707,22 @@
     ['sources', 'Sources', renderSources], ['news', 'Fake News', renderNews], ['bias', 'Bias & Comparison', renderBias], ['method', 'Method', renderMethod], ['data', 'Data Desk', renderData],
   ];
   document.getElementById('nav').innerHTML = ROUTES.map(([id, label]) => `<li><a href="#/${id}" data-nav="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[id]}</svg>${esc(label)}</a></li>`).join('');
+  /* Light and dark theme */
+  const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>';
+  const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
+  const themeBtns = [document.getElementById('theme-btn'), document.getElementById('theme-btn-m')].filter(Boolean);
+  function setTheme(dark, save) {
+    if (dark) document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+    themeBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(dark));
+      b.querySelector('svg').innerHTML = dark ? SUN : MOON;
+    });
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#151c18' : '#14532d');
+    if (save) { try { localStorage.setItem('jachai:theme', dark ? 'dark' : 'light'); } catch (e) { /* storage blocked */ } }
+  }
+  setTheme(document.documentElement.getAttribute('data-theme') === 'dark', false);
+  themeBtns.forEach((b) => b.addEventListener('click', () => { setTheme(document.documentElement.getAttribute('data-theme') !== 'dark', true); toast(document.documentElement.getAttribute('data-theme') === 'dark' ? 'Dark mode on' : 'Light mode on'); }));
   /* Mobile menu */
   const side = document.getElementById('side'), menuBtn = document.getElementById('menu-btn'), scrimNav = document.getElementById('scrim-nav');
   function setMenu(open) {
