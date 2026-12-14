@@ -797,6 +797,13 @@
   const citeHtml = (text) => esc(text).replace(/\[(S\d+)\]/g, '<button type="button" class="cite" data-cite="$1" title="Show source $1">$1</button>');
   const secs = (ms) => (ms == null ? '-' : `${(ms / 1000).toFixed(2)} s`);
 
+  // What the API calls were, in words (a busy answer is retried once; a failed embedding falls back to keyword search)
+  const ragCallText = (d) => {
+    const emb = d.mode === 'keyword-fallback' ? '1 failed embedding, keyword search used' : '1 embedding';
+    if (!d.grounded) return `${emb}, no answer needed`;
+    return d.generation_retried ? `${emb} + 2 answer attempts: Gemini was busy once and the answer was retried` : `${emb} + 1 answer`;
+  };
+
   function ragRetrieved(d) {
     return `<section class="panel rag-ret" aria-labelledby="h-ret"><h3 id="h-ret" style="font-size:1.2rem;margin:0 0 4px">Retrieved from the knowledge base</h3>
       <p class="small muted" style="margin:0 0 12px">${d.mode === 'keyword-fallback' ? `<b>Keyword search was used</b> because the embedding step failed (${esc(d.fallback_reason)}). Scores are keyword scores.` : `Top ${d.retrieved.length} of ${d.knowledge_base.chunks} chunks by cosine similarity.`} Only chunks scoring at least ${d.min_score} and close to the best match are sent to Gemini.</p>
@@ -828,7 +835,7 @@
         <dt>Retrieval</dt><dd>${d.mode === 'vector' ? `Vector search, <span class="mono">${esc(d.embed_model)}</span>` : 'Keyword search (fallback)'}</dd>
         <dt>Answer model</dt><dd class="mono">${d.grounded ? esc(d.gen_model) : 'not called'}</dd>
         <dt>Time</dt><dd>embed ${secs(d.timings.embed_ms)} &middot; search ${secs(d.timings.search_ms)} &middot; answer ${secs(d.timings.generate_ms)} &middot; <b>total ${secs(d.timings.total_ms)}</b></dd>
-        <dt>API calls</dt><dd>${d.api_calls} (${d.api_calls === 1 ? 'embedding only' : '1 embedding + 1 answer'})${d.usage ? ` &middot; ${d.usage.prompt_tokens} tokens in, ${d.usage.output_tokens} out` : ''}</dd></dl>
+        <dt>API calls</dt><dd>${d.api_calls} (${ragCallText(d)})${d.usage ? ` &middot; ${d.usage.prompt_tokens} tokens in, ${d.usage.output_tokens} out` : ''}</dd></dl>
     </article>`;
   }
 
