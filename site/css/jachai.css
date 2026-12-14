@@ -412,6 +412,9 @@ label.check input { width: 20px; min-height: 20px; flex: none; }
 .rag-flow li { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; font-size: .84rem; color: var(--ink-2); line-height: 1.4; }
 .rag-flow b { display: block; color: var(--brand-2); font: 700 .9rem var(--display); margin-bottom: 2px; }
 .rag-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
+.rag-left { display: grid; gap: 16px; min-width: 0; }
+.rag-opinion { border-left: 4px solid #d97706; }
+.rag-opinion .ai-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rag-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .rag-item { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; background: var(--card); opacity: .62; transition: box-shadow .3s; }
 .rag-item.used { opacity: 1; border-color: #b7d7c2; }

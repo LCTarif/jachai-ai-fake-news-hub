@@ -228,7 +228,8 @@ Every failure becomes a short message a normal user can understand, plus a code 
 flowchart LR
     C[Claim] --> E["Embed<br/>gemini-embedding-001<br/>RETRIEVAL_QUERY, 768 dims"]
     E --> S["Search 109 chunks<br/>cosine similarity"]
-    S -->|best score below 0.65| N["Not in knowledge base<br/>no answer call"]
+    S -->|0.58-0.65 and keyword search<br/>finds the same document| G
+    S -->|nothing relevant| N["Not in knowledge base"] --> O["Normal analyzer opinion<br/>marked: no source"]
     S -->|up to 4 chunks| G["gemini-3.5-flash-lite<br/>answer only from S1-S4"]
     G --> V["Check every [S#]<br/>no valid source = Suspicious"]
     E -.->|embedding fails or 429| K[Keyword search BM25] --> S
@@ -236,7 +237,9 @@ flowchart LR
 
 - **Knowledge base:** 20 reference documents (WHO, USGS, UNESCO, Wikipedia; summarised in my own words with the source link and date) plus 69 of Jachai's own fact-check records. `npm run kb` cleans and chunks them, `npm run kb:embed` embeds them (5 free API calls) into `netlify/rag/vector-store.mjs`.
 - **Vector store:** a flat, exact index bundled with the function. 109 vectors do not need a database server.
-- **Cost:** two free API calls per grounded check (embed + answer), one when nothing relevant is found. RAG does not remove the free-tier limits; it adds one small embedding call.
+- **Grey zone:** a best score between 0.58 and 0.65 is still used when keyword (BM25) search independently puts the same document first. Found with 10 claims never seen before: the Apollo 11 document scored 0.613 and was missed; now it is found, and none of the 7 unrelated test claims get through.
+- **Hybrid answer:** when nothing relevant is found, the page asks the normal Week 10 analyzer and shows its answer in a separate card marked *AI opinion only: no source found*, so the reader is never left with nothing but also never mistakes a guess for a sourced answer.
+- **Cost:** two free API calls per check: embed + answer, or embed + unsourced opinion when nothing relevant is found. RAG does not remove the free-tier limits; it adds one small embedding call.
 - **Safety:** the same checks as the analyzer plus JSON-only requests, same-site origin only, and a per-visitor limit of 6 checks a minute.
 
 ## Testing
@@ -244,7 +247,7 @@ flowchart LR
 | Layer | Tool | Result |
 |---|---|---|
 | Server logic with a simulated Gemini (every error path, timeout, retry, output cleaning) | Node script, `npm test`, runs in GitHub Actions on every push to `main` and `redesign` | **21 / 21 passed** |
-| RAG endpoint with a simulated Gemini and a small test vector store | `tests/rag.test.mjs` (part of `npm test`) | **19 / 19 passed** |
+| RAG endpoint with a simulated Gemini and a small test vector store | `tests/rag.test.mjs` (part of `npm test`) | **24 / 24 passed** |
 | Retrieval on the real knowledge base (21 queries, 4 with nothing relevant) | `tests/retrieval-eval.mjs` | right document first for 17 / 17; all 4 irrelevant queries stopped at the 0.65 threshold |
 | RAG end to end with the real free Gemini API | `tests/live-rag-tests.mjs` | see `tests/results/live-rag-results.json` |
 | Direct Gemini API + this site's endpoint | Postman web runner and Newman | **91 / 91 assertions passed** |

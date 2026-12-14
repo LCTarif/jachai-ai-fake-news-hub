@@ -10,8 +10,8 @@
  * The API key stays on the server (GEMINI_API_KEY). The response lists exactly what was retrieved.
  */
 import {
-  TOP_K, MIN_SCORE, KEYWORD_MIN_SCORE, vectorSearch, keywordSearch, selectContext, SYSTEM_PROMPT, RESPONSE_SCHEMA,
-  buildUserPrompt, cleanClaim, checkRagAnswer,
+  TOP_K, MIN_SCORE, KEYWORD_MIN_SCORE, GREY_MIN, vectorSearch, keywordSearch, selectContext, SYSTEM_PROMPT, RESPONSE_SCHEMA,
+  buildUserPrompt, cleanClaim, checkRagAnswer, greyZoneContext,
 } from '../rag/rag-core.mjs';
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
@@ -122,11 +122,16 @@ export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetc
       results = keywordSearch(store, claim, TOP_K);
     }
     const minScore = mode === 'vector' ? MIN_SCORE : KEYWORD_MIN_SCORE;
-    const context = selectContext(results, { minScore });
+    let context = selectContext(results, { minScore });
+    let match = context.length ? 'above threshold' : 'none';
+    if (!context.length && mode === 'vector') {
+      context = greyZoneContext(results, store, claim);
+      if (context.length) match = 'grey zone: vector and keyword search agree';
+    }
     timings.search_ms = Date.now() - t1;
 
     const meta = {
-      mode, fallback_reason: fallbackReason, min_score: minScore, embed_model: store.model, gen_model: GEN_MODEL,
+      mode, match, fallback_reason: fallbackReason, min_score: minScore, grey_min: mode === 'vector' ? GREY_MIN : null, embed_model: store.model, gen_model: GEN_MODEL,
       knowledge_base: { chunks: store.chunks.length, documents: new Set(store.chunks.map((c) => c.doc_id)).size, built_at: store.built_at },
     };
     const retrieved = results.map((r) => show(r, context.indexOf(r), context.includes(r)));
@@ -138,8 +143,8 @@ export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetc
         ok: true, grounded: false, claim,
         result: {
           label: 'Suspicious', confidence: 0, band: 'Low',
-          answer: 'Jachai\'s knowledge base has no document that is close enough to this claim, so it cannot be checked here. No AI answer was generated.',
-          reasons: [`The best match scored ${results[0] ? results[0].score.toFixed(2) : '0'}, below the ${minScore} needed to count as relevant.`],
+          answer: 'Jachai\'s knowledge base has no document that is close enough to this claim, so it cannot be checked against sources here. No grounded answer was generated.',
+          reasons: [`The best match scored ${results[0] ? results[0].score.toFixed(2) : '0'}, below the ${minScore} needed to count as relevant${mode === 'vector' ? ', and keyword search did not point to the same document' : ''}.`],
           sources_used: [], missing_information: 'The knowledge base does not cover this topic. Check official or fact-checking sources directly.',
         },
         validation_problems: [], retrieved, ...meta, api_calls: apiCalls, timings, usage: null, analysed_at: new Date().toISOString(),

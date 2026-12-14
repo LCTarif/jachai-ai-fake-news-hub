@@ -67,6 +67,26 @@ export function keywordSearch(store, query, k = TOP_K) {
 }
 
 /** Keeps only results that are relevant enough: above the minimum and close to the best match. */
+// Grey zone (added after the unseen-claims test, 15 Dec 2026): a vector score just under MIN_SCORE is still used
+// when keyword (BM25) search independently puts the SAME document first. Calibrated on 28 queries: it recovered the
+// Apollo 11 claim (0.613, keyword rank 1) and let none of the 7 unrelated claims through (their keyword top document
+// was never the vector top document).
+export const GREY_MIN = Number(process.env.RAG_GREY_MIN || 0.58);
+
+/**
+ * Context for a vector result in the grey zone [GREY_MIN, MIN_SCORE), or [] when the two searches disagree.
+ * @param {Array} results vector results, best first
+ * @param {object} store vector store
+ * @param {string} claim cleaned claim text
+ */
+export function greyZoneContext(results, store, claim, { k = CONTEXT_K } = {}) {
+  const best = results[0];
+  if (!best || best.score >= MIN_SCORE || best.score < GREY_MIN) return [];
+  const kw = keywordSearch(store, claim, 1)[0];
+  if (!kw || kw.score < KEYWORD_MIN_SCORE || kw.chunk.doc_id !== best.chunk.doc_id) return [];
+  return results.filter((r) => r.chunk.doc_id === best.chunk.doc_id && r.score >= GREY_MIN).slice(0, k);
+}
+
 export function selectContext(results, { minScore = MIN_SCORE, maxGap = MAX_GAP, k = CONTEXT_K } = {}) {
   if (!results.length || results[0].score < minScore) return [];
   const best = results[0].score;

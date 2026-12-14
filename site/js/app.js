@@ -806,7 +806,7 @@
 
   function ragRetrieved(d) {
     return `<section class="panel rag-ret" aria-labelledby="h-ret"><h3 id="h-ret" style="font-size:1.2rem;margin:0 0 4px">Retrieved from the knowledge base</h3>
-      <p class="small muted" style="margin:0 0 12px">${d.mode === 'keyword-fallback' ? `<b>Keyword search was used</b> because the embedding step failed (${esc(d.fallback_reason)}). Scores are keyword scores.` : `Top ${d.retrieved.length} of ${d.knowledge_base.chunks} chunks by cosine similarity.`} Only chunks scoring at least ${d.min_score} and close to the best match are sent to Gemini.</p>
+      <p class="small muted" style="margin:0 0 12px">${d.mode === 'keyword-fallback' ? `<b>Keyword search was used</b> because the embedding step failed (${esc(d.fallback_reason)}). Scores are keyword scores.` : `Top ${d.retrieved.length} of ${d.knowledge_base.chunks} chunks by cosine similarity.`} Only chunks scoring at least ${d.min_score} and close to the best match are sent to Gemini.${d.match && d.match.startsWith('grey') ? ` <b>Grey zone:</b> the best score was just under ${d.min_score}, but keyword search independently found the same document first, so that document was used.` : ''}</p>
       ${d.retrieved.length ? `<ol class="rag-list">${d.retrieved.map((r, i) => `<li class="rag-item${r.used_as_context ? ' used' : ''}" id="rag-${r.sid || `x${i}`}">
         <div class="rag-row"><span class="rag-rank">${i + 1}</span>${r.sid ? `<span class="rag-sid">${esc(r.sid)}</span>` : ''}
           <b class="rag-title">${esc(r.title)}</b>
@@ -839,6 +839,22 @@
     </article>`;
   }
 
+  // Hybrid answer: when the knowledge base has nothing relevant, the normal Week 10 analyzer gives an opinion,
+  // clearly marked as unsourced, so the reader is not left with nothing.
+  function ragOpinion(n, nMs) {
+    if (!n) return '';
+    const head = '<h3 style="font-size:1.1rem;margin:0 0 4px">AI opinion only: no source found</h3><p class="small muted" style="margin:0 0 10px">The knowledge base does not cover this claim, so the normal AI analyzer (Week 10, no RAG) answered from its own training. Nothing below is checked against a document. Verify it with an official or fact-checking source.</p>';
+    if (!n.ok) return `<section class="panel rag-opinion">${head}<p class="guard">${esc(n.error || 'The normal analyzer could not answer either.')}</p></section>`;
+    const r = n.result;
+    const color = AI_LABEL_COLOR[r.label] || 'var(--ink)';
+    return `<section class="panel rag-opinion" aria-live="polite">${head}
+      <div class="ai-top"><span class="ai-label" style="--c:${color}">${esc(r.label)}</span><span class="rag-badge off">Unsourced opinion</span><span class="small muted">model's own guess ${r.confidence}/100</span></div>
+      <p style="margin:10px 0 6px">${esc(r.summary)}</p>
+      ${r.reasons && r.reasons.length ? `<ul class="ai-list">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${r.evidence_to_check && r.evidence_to_check.length ? `<p class="small" style="margin:6px 0 0"><b>Where to check:</b> ${esc(r.evidence_to_check.join('; '))}</p>` : ''}
+      <p class="small muted" style="margin:8px 0 0">1 more free API call (<span class="mono">${esc(n.model || 'Week 10 analyzer')}</span>) &middot; ${secs(n.latency_ms ?? nMs)}</p></section>`;
+  }
+
   function ragCompare(d, n, nMs) {
     const row = (k, a, b) => `<tr><th scope="row">${k}</th><td>${a}</td><td>${b}</td></tr>`;
     if (!n) return '';
@@ -860,7 +876,7 @@
     view.innerHTML = `
       <div class="head"><div><div class="kicker">AI desk &middot; RAG</div><h2>RAG Evidence Checker</h2>
       <p class="lede">Retrieval-Augmented Generation: the claim is matched against Jachai's own knowledge base first, and Gemini may answer only from the documents it is given. Every source it uses is shown below, with a link.</p></div></div>
-      <p class="ai-note"><b>Grounded, but still a suggestion.</b> The answer is only as good as the knowledge base. If no document is close enough, the checker says so instead of guessing. A human reviewer still makes the final call.</p>
+      <p class="ai-note"><b>Grounded, but still a suggestion.</b> The answer is only as good as the knowledge base. If no document is close enough, the checker says so and shows the normal AI's opinion separately, clearly marked as having no source. A human reviewer still makes the final call.</p>
       <ol class="rag-flow" aria-label="How the RAG checker works"><li><b>1. Embed</b>The claim becomes a 768-number vector.</li><li><b>2. Retrieve</b>The closest chunks in the knowledge base are found.</li><li><b>3. Generate</b>Gemini answers only from those chunks.</li><li><b>4. Verify</b>Every citation is checked against what was retrieved.</li></ol>
       <form id="rag-form" class="panel" novalidate>
         <label for="rag-claim">Claim or headline</label>
@@ -905,7 +921,7 @@
       go.disabled = true;
       go.textContent = 'Checking...';
       out.innerHTML = `<div class="panel ai-wait" role="status"><div class="ai-wait-top"><span class="spin" aria-hidden="true"></span><b>Searching the knowledge base</b><span class="muted small" id="rag-secs">0 s</span></div>
-        <ol class="ai-steps">${RAG_STEPS.map((x, i) => `<li${i === 0 ? ' class="on"' : ''}>${x}</li>`).join('')}</ol><p class="small muted" style="margin:0">Two free API calls: one to embed the claim, one for the answer.</p></div>`;
+        <ol class="ai-steps">${RAG_STEPS.map((x, i) => `<li${i === 0 ? ' class="on"' : ''}>${x}</li>`).join('')}</ol><p class="small muted" style="margin:0">Two free API calls: one to embed the claim, one for the answer (or, if the knowledge base has nothing, one for an unsourced AI opinion).</p></div>`;
       const t0 = Date.now();
       const tick = setInterval(() => {
         const s = document.getElementById('rag-secs');
@@ -920,13 +936,14 @@
         // One call after the other: two parallel calls on the free tier often get a 503 "busy" answer.
         const d = await post(RAG_ENDPOINT);
         const nStart = Date.now();
-        const n = compare && d.ok ? await post(AI_ENDPOINT) : null;
+        // Compare on request; also ask the normal analyzer when the knowledge base has nothing (hybrid answer)
+        const n = d.ok && (compare || !d.grounded) ? await post(AI_ENDPOINT) : null;
         const nMs = Date.now() - nStart;
         if (!d.ok) {
           out.innerHTML = `<p class="guard" role="alert">${esc(d.error || 'Something went wrong.')}${d.code ? ` <span class="mono small">[${esc(d.code)}${d.step ? `, ${esc(d.step)} step` : ''}]</span>` : ''}</p>${d.retrieved ? ragRetrieved(d) : ''}${ragCompare(d.retrieved ? { ...d, grounded: false, result: { label: '', answer: '', sources_used: [] }, timings: d.timings || {} } : null, null)}`;
           return;
         }
-        out.innerHTML = `<div class="rag-grid">${ragCard(d)}${ragRetrieved(d)}</div>${ragCompare(d, n, nMs)}`;
+        out.innerHTML = `<div class="rag-grid"><div class="rag-left">${ragCard(d)}${d.grounded ? '' : ragOpinion(n, nMs)}</div>${ragRetrieved(d)}</div>${compare ? ragCompare(d, n, nMs) : ''}`;
       } catch (err) {
         out.innerHTML = `<p class="guard" role="alert">Could not reach the RAG checker. Check your internet connection. <span class="mono small">[${esc(err.message)}]</span></p>`;
       } finally {

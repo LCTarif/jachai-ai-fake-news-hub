@@ -213,5 +213,20 @@
     "id": "U06",
     "what": "cleanClaim strips claim/source tags before validation",
     "pass": true
+  },
+  {
+    "id": "U07",
+    "what": "Grey zone: vector score 0.62 is used when keyword search finds the same document first",
+    "pass": true
+  },
+  {
+    "id": "U08",
+    "what": "Grey zone: 0.62 is NOT used when keyword search points to another document",
+    "pass": true
+  },
+  {
+    "id": "U09",
+    "what": "Grey zone: a score below 0.58 is never used, even if keywords agree",
+    "pass": true
   }
 ]

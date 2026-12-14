@@ -8,7 +8,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { createHandler } from '../netlify/functions/rag-check.mjs';
 import { cleanText, chunkText } from '../knowledge_base/build-knowledge-base.mjs';
-import { keywordSearch, selectContext, checkRagAnswer, cleanClaim } from '../netlify/rag/rag-core.mjs';
+import { keywordSearch, selectContext, checkRagAnswer, cleanClaim, greyZoneContext } from '../netlify/rag/rag-core.mjs';
 
 const unit = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
 // Three-dimensional "embeddings": axis 0 = dengue, axis 1 = Padma Bridge, axis 2 = earthquakes
@@ -83,6 +83,10 @@ const units = [
   ['U04', 'selectContext drops matches far below the best one', selectContext([{ score: 0.8 }, { score: 0.75 }, { score: 0.6 }], { minScore: 0.5, maxGap: 0.1 }).length === 2],
   ['U05', 'checkRagAnswer keeps valid citations and removes unknown ones', (() => { const { result, problems } = checkRagAnswer({ label: 'Real', confidence: 0.9, answer: 'Yes [S1][S7].', reasons: ['a [S2]'], sources_used: ['S1', 'S2'], missing_information: '' }, 2); return result.sources_used.join() === 'S1,S2' && result.confidence === 90 && problems.length === 1; })()],
   ['U06', 'cleanClaim strips claim/source tags before validation', cleanClaim(' <source id="S1">x</source> ') === 'x'],
+  // Added after the unseen-claims live test (Apollo 11 scored 0.613): the grey zone
+  ['U07', 'Grey zone: vector score 0.62 is used when keyword search finds the same document first', greyZoneContext([{ score: 0.62, chunk: STORE.chunks[2] }, { score: 0.4, chunk: STORE.chunks[0] }], STORE, 'Scientists predicted a major earthquake').length === 1],
+  ['U08', 'Grey zone: 0.62 is NOT used when keyword search points to another document', greyZoneContext([{ score: 0.62, chunk: STORE.chunks[1] }], STORE, 'Scientists predicted a major earthquake').length === 0],
+  ['U09', 'Grey zone: a score below 0.58 is never used, even if keywords agree', greyZoneContext([{ score: 0.55, chunk: STORE.chunks[2] }], STORE, 'Scientists predicted a major earthquake').length === 0],
 ];
 for (const [id, what, ok] of units) { results.push({ id, what, pass: ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${what}`); }
 
