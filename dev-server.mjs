@@ -1,7 +1,7 @@
 /**
  * Local test server for Jachai + the AI Claim Analyzer (no extra installs).
  * Serves ./site with the same security headers as Netlify and runs the
- * Netlify Function at /api/analyze-claim. Reads the key from ./.env.
+ * Netlify Functions at /api/analyze-claim and /api/rag-check. Reads the key from ./.env.
  *
  * Run:  node dev-server.mjs   then open http://127.0.0.1:8888
  */
@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 if (existsSync(join(ROOT, '.env'))) process.loadEnvFile(join(ROOT, '.env'));
 const { default: analyzeClaim } = await import('./netlify/functions/analyze-claim.mjs');
+const { default: ragCheck } = await import('./netlify/functions/rag-check.mjs');
+const API = { '/api/analyze-claim': analyzeClaim, '/.netlify/functions/analyze-claim': analyzeClaim, '/api/rag-check': ragCheck, '/.netlify/functions/rag-check': ragCheck };
 
 const SITE = resolve(ROOT, 'site');
 const PORT = Number(process.env.PORT || 8888);
@@ -25,11 +27,11 @@ const SEC_HEADERS = Object.fromEntries(headerLines.map((l) => { const i = l.inde
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
-  if (url.pathname === '/api/analyze-claim' || url.pathname === '/.netlify/functions/analyze-claim') {
+  if (API[url.pathname]) {
     const chunks = [];
     for await (const c of req) chunks.push(c);
     const request = new Request(url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
-    const response = await analyzeClaim(request);
+    const response = await API[url.pathname](request);
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(await response.text());
     console.log(new Date().toISOString(), req.method, url.pathname, response.status);

@@ -780,11 +780,170 @@
     if (pendingClaim) { box.value = pendingClaim; pendingClaim = ''; count(); document.getElementById('ai-form').requestSubmit(); }
   }
 
+  /* RAG Evidence Checker (Week 11): answers only from Jachai's knowledge base and shows what was retrieved */
+  const RAG_ENDPOINT = '/api/rag-check';
+  const RAG_MAX = 1000;
+  const RAG_SAMPLES = [
+    ['Lemon water and dengue', 'Drinking lemon water cures dengue within three days.'],
+    ['Padma Bridge from the Moon', 'NASA confirmed that the Padma Bridge can be seen with the naked eye from the Moon.'],
+    ['Battle of Plassey', 'Nawab Siraj-ud-Daulah won the Battle of Plassey on 23 June 1757.'],
+    ['Earthquake date', 'Scientists have predicted that a major earthquake will hit Dhaka next Friday.'],
+    ['5G and COVID', '5G mobile towers spread the coronavirus.'],
+    ['Date palm sap and Nipah', 'Boiling fresh date palm sap before drinking helps prevent Nipah virus infection.'],
+  ];
+  const RAG_STEPS = ['Turning the claim into an embedding', 'Searching the knowledge base', 'Gemini reads the top sources', 'Checking every citation'];
+  let kbCache = null;
+  const loadKb = () => (kbCache ||= fetch('kb/knowledge-base.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }));
+  const citeHtml = (text) => esc(text).replace(/\[(S\d+)\]/g, '<button type="button" class="cite" data-cite="$1" title="Show source $1">$1</button>');
+  const secs = (ms) => (ms == null ? '-' : `${(ms / 1000).toFixed(2)} s`);
+
+  function ragRetrieved(d) {
+    return `<section class="panel rag-ret" aria-labelledby="h-ret"><h3 id="h-ret" style="font-size:1.2rem;margin:0 0 4px">Retrieved from the knowledge base</h3>
+      <p class="small muted" style="margin:0 0 12px">${d.mode === 'keyword-fallback' ? `<b>Keyword search was used</b> because the embedding step failed (${esc(d.fallback_reason)}). Scores are keyword scores.` : `Top ${d.retrieved.length} of ${d.knowledge_base.chunks} chunks by cosine similarity.`} Only chunks scoring at least ${d.min_score} and close to the best match are sent to Gemini.</p>
+      ${d.retrieved.length ? `<ol class="rag-list">${d.retrieved.map((r, i) => `<li class="rag-item${r.used_as_context ? ' used' : ''}" id="rag-${r.sid || `x${i}`}">
+        <div class="rag-row"><span class="rag-rank">${i + 1}</span>${r.sid ? `<span class="rag-sid">${esc(r.sid)}</span>` : ''}
+          <b class="rag-title">${esc(r.title)}</b>
+          ${r.cited ? '<span class="rag-badge cited">Cited in answer</span>' : r.used_as_context ? '<span class="rag-badge">Sent to Gemini</span>' : '<span class="rag-badge off">Not used: below threshold</span>'}</div>
+        <div class="rag-score"><span class="rag-meter"><span style="width:${Math.max(2, Math.round(r.score * 100))}%"></span></span><span class="mono small">${r.score.toFixed(3)}</span></div>
+        <p class="rag-text">${esc(r.text)}</p>
+        <div class="small muted rag-src">${esc(r.publisher)} &middot; ${esc(r.type)}${r.date ? ` &middot; ${esc(r.date)}` : ''} &middot; <span class="mono">${esc(r.chunk_id)}</span> (part ${esc(r.part)})${r.url ? ` &middot; <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Open source</a>` : ''}${r.url2 ? ` &middot; <a href="${esc(r.url2)}" target="_blank" rel="noopener noreferrer">Second source</a>` : ''}</div>
+      </li>`).join('')}</ol>` : '<div class="empty">No chunk matched this claim.</div>'}</section>`;
+  }
+
+  function ragCard(d) {
+    const r = d.result;
+    const color = d.grounded ? (AI_LABEL_COLOR[r.label] || 'var(--ink)') : '#64748b';
+    return `<article class="panel ai-card" style="--c:${color}" aria-live="polite">
+      <div class="ai-top">
+        <span class="ai-label" style="--c:${color}">${d.grounded ? esc(r.label) : 'Not in knowledge base'}</span>
+        <div class="ai-conf"><div class="small"><b>${d.grounded ? `Evidence strength: ${r.confidence}/100` : 'No relevant document found'}</b> ${d.grounded ? `<span class="muted">(${esc(r.band)})</span>` : ''}</div>
+          <div class="ai-bar" role="img" aria-label="Evidence strength ${r.confidence} out of 100"><span style="width:${r.confidence}%;background:${color}"></span></div></div>
+      </div>
+      <p class="ai-claim">&ldquo;${esc(d.claim)}&rdquo;</p>
+      <p>${citeHtml(r.answer)}</p>
+      ${r.reasons.length ? `<h4 class="ai-h">Reasons from the sources</h4><ul class="ai-list">${r.reasons.map((x) => `<li>${citeHtml(x)}</li>`).join('')}</ul>` : ''}
+      ${r.missing_information ? `<h4 class="ai-h">What the knowledge base does not cover</h4><p class="small" style="margin:0">${esc(r.missing_information)}</p>` : ''}
+      ${d.validation_problems && d.validation_problems.length ? `<p class="guard">Source check: ${esc(d.validation_problems.join('; '))}</p>` : ''}
+      <dl class="facts ai-meta"><dt>Sources cited</dt><dd>${r.sources_used.length ? r.sources_used.map((s) => `<button type="button" class="cite" data-cite="${esc(s)}">${esc(s)}</button>`).join(' ') : 'None'}</dd>
+        <dt>Retrieval</dt><dd>${d.mode === 'vector' ? `Vector search, <span class="mono">${esc(d.embed_model)}</span>` : 'Keyword search (fallback)'}</dd>
+        <dt>Answer model</dt><dd class="mono">${d.grounded ? esc(d.gen_model) : 'not called'}</dd>
+        <dt>Time</dt><dd>embed ${secs(d.timings.embed_ms)} &middot; search ${secs(d.timings.search_ms)} &middot; answer ${secs(d.timings.generate_ms)} &middot; <b>total ${secs(d.timings.total_ms)}</b></dd>
+        <dt>API calls</dt><dd>${d.api_calls} (${d.api_calls === 1 ? 'embedding only' : '1 embedding + 1 answer'})${d.usage ? ` &middot; ${d.usage.prompt_tokens} tokens in, ${d.usage.output_tokens} out` : ''}</dd></dl>
+    </article>`;
+  }
+
+  function ragCompare(d, n, nMs) {
+    const row = (k, a, b) => `<tr><th scope="row">${k}</th><td>${a}</td><td>${b}</td></tr>`;
+    if (!n) return '';
+    if (!n.ok) return `<section class="panel" style="margin-top:16px"><h3 style="font-size:1.2rem">Normal AI (no RAG)</h3><p class="guard">${esc(n.error || 'The normal analyzer failed.')}</p></section>`;
+    const nr = n.result;
+    return `<section class="panel" style="margin-top:16px" aria-labelledby="h-cmp"><h3 id="h-cmp" style="font-size:1.2rem;margin:0 0 10px">RAG vs normal AI for this claim</h3>
+      <div class="table-wrap"><table class="cmp"><thead><tr><th></th><th>RAG (knowledge base)</th><th>Normal AI (Week 10 analyzer)</th></tr></thead><tbody>
+      ${row('Label', d.grounded ? esc(d.result.label) : 'Not in knowledge base', esc(nr.label))}
+      ${row('Confidence', d.grounded ? `${d.result.confidence}/100 (evidence strength)` : '-', `${nr.confidence}/100 (model's own guess)`)}
+      ${row('Answer', citeHtml(d.result.answer), esc(nr.summary))}
+      ${row('Sources the reader can open', d.result.sources_used.length ? `${d.result.sources_used.length} cited, with links` : 'None', 'None (it only names kinds of sources)')}
+      ${row('Response time', secs(d.timings.total_ms), secs(n.latency_ms ?? nMs))}
+      ${row('API calls', `${d.api_calls}`, `${n.attempts || 1}`)}
+      ${row('Tokens', d.usage ? `${d.usage.total_tokens}` : '0', n.usage ? `${n.usage.total_tokens}` : '-')}
+      </tbody></table></div></section>`;
+  }
+
+  function renderRag() {
+    view.innerHTML = `
+      <div class="head"><div><div class="kicker">AI desk &middot; RAG</div><h2>RAG Evidence Checker</h2>
+      <p class="lede">Retrieval-Augmented Generation: the claim is matched against Jachai's own knowledge base first, and Gemini may answer only from the documents it is given. Every source it uses is shown below, with a link.</p></div></div>
+      <p class="ai-note"><b>Grounded, but still a suggestion.</b> The answer is only as good as the knowledge base. If no document is close enough, the checker says so instead of guessing. A human reviewer still makes the final call.</p>
+      <ol class="rag-flow" aria-label="How the RAG checker works"><li><b>1. Embed</b>The claim becomes a 768-number vector.</li><li><b>2. Retrieve</b>The closest chunks in the knowledge base are found.</li><li><b>3. Generate</b>Gemini answers only from those chunks.</li><li><b>4. Verify</b>Every citation is checked against what was retrieved.</li></ol>
+      <form id="rag-form" class="panel" novalidate>
+        <label for="rag-claim">Claim or headline</label>
+        <textarea id="rag-claim" maxlength="${RAG_MAX}" placeholder="Example: Drinking lemon water cures dengue within three days." aria-describedby="rag-count"></textarea>
+        <div class="small muted" id="rag-count" aria-live="polite" style="margin:4px 0 10px">0 / ${RAG_MAX} characters</div>
+        <div class="ai-samples"><span class="small muted">Try:</span> ${RAG_SAMPLES.map(([name, text], i) => `<button type="button" class="btn small-btn sample-chip" data-rsample="${i}" title="${esc(text)}">${esc(name)}</button>`).join('')}</div>
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="rag-cmp"> Also ask the normal AI analyzer (no RAG) and compare. This uses one more free API call.</label>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="rag-go" type="submit">Check with knowledge base</button><button class="btn" type="button" id="rag-clear">Clear</button></div>
+      </form>
+      <div id="rag-out" style="margin-top:16px"></div>
+      <details class="panel kb-box" id="kb-box" style="margin-top:20px"><summary><b>Browse the knowledge base</b> <span class="small muted" id="kb-sum">loading...</span></summary><div id="kb-list" style="margin-top:12px"></div></details>`;
+    const box = document.getElementById('rag-claim');
+    const out = document.getElementById('rag-out');
+    const go = document.getElementById('rag-go');
+    const counter = document.getElementById('rag-count');
+    let cutBy = 0;
+    const count = () => {
+      const full = box.value.length >= RAG_MAX;
+      counter.textContent = full ? `${RAG_MAX} / ${RAG_MAX} characters. Limit reached${cutBy ? `: ${cutBy} characters of your paste were not added` : ''}. Paste only the main claim.` : `${box.value.length} / ${RAG_MAX} characters`;
+      counter.classList.toggle('limit', full);
+      if (!full) cutBy = 0;
+    };
+    box.addEventListener('paste', (e) => {
+      const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      cutBy = Math.max(0, pasted.length - (RAG_MAX - (box.value.length - (box.selectionEnd - box.selectionStart))));
+      setTimeout(count, 0);
+    });
+    box.addEventListener('input', count);
+    view.querySelectorAll('[data-rsample]').forEach((b) => b.addEventListener('click', () => { box.value = RAG_SAMPLES[b.dataset.rsample][1]; count(); box.focus(); }));
+    document.getElementById('rag-clear').addEventListener('click', () => { box.value = ''; count(); out.innerHTML = ''; box.focus(); });
+    out.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cite]');
+      if (!b) return;
+      const el = document.getElementById(`rag-${b.dataset.cite}`);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+    });
+    document.getElementById('rag-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const claim = box.value.trim();
+      if (!claim) { out.innerHTML = '<p class="guard" role="alert">Please enter a claim or headline first.</p>'; box.focus(); return; }
+      const compare = document.getElementById('rag-cmp').checked;
+      go.disabled = true;
+      go.textContent = 'Checking...';
+      out.innerHTML = `<div class="panel ai-wait" role="status"><div class="ai-wait-top"><span class="spin" aria-hidden="true"></span><b>Searching the knowledge base</b><span class="muted small" id="rag-secs">0 s</span></div>
+        <ol class="ai-steps">${RAG_STEPS.map((x, i) => `<li${i === 0 ? ' class="on"' : ''}>${x}</li>`).join('')}</ol><p class="small muted" style="margin:0">Two free API calls: one to embed the claim, one for the answer.</p></div>`;
+      const t0 = Date.now();
+      const tick = setInterval(() => {
+        const s = document.getElementById('rag-secs');
+        if (!s) { clearInterval(tick); return; }
+        s.textContent = `${Math.floor((Date.now() - t0) / 1000)} s`;
+        const at = Math.min(RAG_STEPS.length - 1, Math.floor((Date.now() - t0) / 1500));
+        out.querySelectorAll('.ai-steps li').forEach((li, i) => { li.className = i < at ? 'done' : i === at ? 'on' : ''; });
+      }, 250);
+      const post = (url) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ claim }) })
+        .then(async (res) => { try { return await res.json(); } catch { return { ok: false, error: `The server answered with status ${res.status} and no readable data.` }; } });
+      try {
+        // One call after the other: two parallel calls on the free tier often get a 503 "busy" answer.
+        const d = await post(RAG_ENDPOINT);
+        const nStart = Date.now();
+        const n = compare && d.ok ? await post(AI_ENDPOINT) : null;
+        const nMs = Date.now() - nStart;
+        if (!d.ok) {
+          out.innerHTML = `<p class="guard" role="alert">${esc(d.error || 'Something went wrong.')}${d.code ? ` <span class="mono small">[${esc(d.code)}${d.step ? `, ${esc(d.step)} step` : ''}]</span>` : ''}</p>${d.retrieved ? ragRetrieved(d) : ''}${ragCompare(d.retrieved ? { ...d, grounded: false, result: { label: '', answer: '', sources_used: [] }, timings: d.timings || {} } : null, null)}`;
+          return;
+        }
+        out.innerHTML = `<div class="rag-grid">${ragCard(d)}${ragRetrieved(d)}</div>${ragCompare(d, n, nMs)}`;
+      } catch (err) {
+        out.innerHTML = `<p class="guard" role="alert">Could not reach the RAG checker. Check your internet connection. <span class="mono small">[${esc(err.message)}]</span></p>`;
+      } finally {
+        clearInterval(tick);
+        go.disabled = false;
+        go.textContent = 'Check with knowledge base';
+      }
+    });
+    count();
+    loadKb().then((kb) => {
+      const refs = kb.documents.filter((x) => x.group === 'Reference document');
+      document.getElementById('kb-sum').textContent = `${kb.documents.length} documents, ${kb.chunks.length} chunks: ${refs.length} reference documents and ${kb.documents.length - refs.length} Jachai fact-check records`;
+      document.getElementById('kb-list').innerHTML = `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Document</th><th>Publisher</th><th>Type</th><th class="num">Chunks</th><th>Link</th></tr></thead><tbody>
+        ${kb.documents.map((x) => `<tr><td class="mono">${esc(x.id)}</td><td>${esc(x.title)}</td><td>${esc(x.publisher)}</td><td>${esc(x.type)}</td><td class="num">${x.chunks}</td><td>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Open</a>` : '<span class="muted">Jachai data</span>'}</td></tr>`).join('')}
+        </tbody></table></div><p class="small muted" style="margin:8px 0 0">Built ${esc(kb.built_at.slice(0, 10))} with <span class="mono">${esc(kb.embed_model)}</span> (${kb.dims} dimensions).</p>`;
+    }).catch((err) => { document.getElementById('kb-sum').textContent = `could not load (${err.message})`; });
+  }
+
   /* Router */
   const NAV_ICON = {
     dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
     claims: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/>',
     analyzer: '<path d="M11 3l1.9 4.9L18 9.8l-5.1 1.9L11 16.6l-1.9-4.9L4 9.8l5.1-1.9z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
+    rag: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/>',
     sources: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6"/>',
     news: '<rect x="3" y="4" width="14" height="16" rx="2"/><path d="M17 8h2.5a1.5 1.5 0 0 1 1.5 1.5V18a2 2 0 0 1-2 2M7 8.5h6M7 12h6M7 15.5h4"/>',
     bias: '<path d="M12 3v17M7 21h10M5 7h14"/><path d="M5 7l-2.5 6a2.6 2.6 0 0 0 5 0zM19 7l-2.5 6a2.6 2.6 0 0 0 5 0z"/>',
@@ -793,7 +952,7 @@
     data: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
   };
   const ROUTES = [
-    ['dashboard', 'Dashboard', renderDashboard], ['claims', 'Claims', renderClaims], ['analyzer', 'AI Analyzer', renderAnalyzer],
+    ['dashboard', 'Dashboard', renderDashboard], ['claims', 'Claims', renderClaims], ['analyzer', 'AI Analyzer', renderAnalyzer], ['rag', 'RAG Checker', renderRag],
     ['sources', 'Sources', renderSources], ['news', 'Fake News', renderNews], ['bias', 'Bias & Comparison', renderBias], ['method', 'Method', renderMethod], ['data', 'Data Desk', renderData], ['about', 'About', renderAbout],
   ];
   document.getElementById('nav').innerHTML = ROUTES.map(([id, label]) => `<li><a href="#/${id}" data-nav="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[id]}</svg>${esc(label)}</a></li>`).join('');

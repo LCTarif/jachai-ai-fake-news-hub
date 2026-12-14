@@ -1,0 +1,24 @@
+{
+ "built_at": "2026-12-14T17:34:34.590Z",
+ "documents_loaded": 89,
+ "documents_kept": 89,
+ "removed": [],
+ "reference_documents": 20,
+ "jachai_records": 69,
+ "chunks": 109,
+ "chunk_words": {
+  "min": 33,
+  "max": 139,
+  "avg": 92
+ },
+ "total_words": 9945,
+ "embedding": {
+  "model": "gemini-embedding-001",
+  "dims": 768,
+  "new_chunks": 109,
+  "reused": 0,
+  "api_calls": 5,
+  "seconds": 87.6
+ },
+ "seconds": 87.6
+}

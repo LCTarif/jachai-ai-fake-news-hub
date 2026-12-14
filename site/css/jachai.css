@@ -404,3 +404,40 @@ section > h3 { margin-bottom: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media print { .side, .topbar, .btn, .filters { display: none; } .app { display: block; } body { background: #fff; } }
+
+/* Week 11: RAG Evidence Checker */
+label.check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+label.check input { width: 20px; min-height: 20px; flex: none; }
+.rag-flow { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rag-flow li { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; font-size: .84rem; color: var(--ink-2); line-height: 1.4; }
+.rag-flow b { display: block; color: var(--brand-2); font: 700 .9rem var(--display); margin-bottom: 2px; }
+.rag-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
+.rag-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rag-item { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; background: var(--card); opacity: .62; transition: box-shadow .3s; }
+.rag-item.used { opacity: 1; border-color: #b7d7c2; }
+.rag-item.flash { box-shadow: 0 0 0 3px rgba(22, 101, 52, .35); }
+.rag-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rag-rank { font: 700 .78rem var(--sans); color: var(--ink-2); }
+.rag-sid { font: 700 .74rem var(--sans); background: var(--brand-2); color: #fff; border-radius: 6px; padding: 2px 7px; }
+.rag-title { font-size: .92rem; flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.rag-badge { font: 600 .72rem var(--sans); border-radius: 999px; padding: 3px 9px; background: #e8f2ec; color: #166534; white-space: nowrap; }
+.rag-badge.cited { background: #166534; color: #fff; }
+.rag-badge.off { background: #eef2f6; color: #475569; }
+.rag-score { display: flex; gap: 8px; align-items: center; margin: 7px 0 4px; }
+.rag-meter { flex: 1; height: 6px; background: #eceee9; border-radius: 99px; overflow: hidden; }
+.rag-meter span { display: block; height: 100%; background: var(--brand-2); border-radius: 99px; }
+.rag-text { font-size: .86rem; color: var(--ink-2); margin: 4px 0 6px; overflow-wrap: anywhere; }
+.rag-src { color: var(--ink-2); overflow-wrap: anywhere; }
+.cite { font: 700 .72rem var(--sans); background: #e8f2ec; color: #14532d; border: 1px solid #b7d7c2; border-radius: 6px; padding: 1px 6px; margin: 0 1px; cursor: pointer; min-height: 0; vertical-align: 1px; }
+.cite:hover, .cite:focus-visible { background: #166534; color: #fff; }
+.kb-box summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+table.cmp th[scope="row"] { white-space: nowrap; background: transparent; }
+table.cmp td { vertical-align: top; }
+@media (max-width: 1100px) { .rag-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .rag-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+[data-theme="dark"] .rag-item.used { border-color: #2f5a3e; }
+[data-theme="dark"] .rag-meter { background: #26302b; }
+[data-theme="dark"] .rag-badge, [data-theme="dark"] .cite { background: rgba(74, 222, 128, .14); color: #86efac; border-color: #2f5a3e; }
+[data-theme="dark"] .rag-badge.cited { background: #15803d; color: #fff; }
+[data-theme="dark"] .rag-badge.off { background: #232c28; color: #cbd5e1; }
+[data-theme="dark"] .rag-flow b { color: #86efac; }

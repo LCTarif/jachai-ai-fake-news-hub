@@ -1,0 +1,70 @@
+PASS TC01 Functional: Fake 100/100, cited KB-H01 | vector top KB-H01 0.759; 2 API calls; 1640 ms
+PASS TC02 Retrieval & response: Fake 100/100, cited KB-B01, KB-S01, KB-B01 | vector top KB-B01 0.702; 2 API calls; 3196 ms
+PASS TC03 Retrieval & response: Fake 100/100, cited JFC-CLM-047, JFS-NEWS-003 | vector top JFC-CLM-047 0.799; 2 API calls; 2132 ms
+PASS TC04 Retrieval & response: Fake 100/100, cited KB-S02, KB-S02 | vector top KB-S02 0.745; 2 API calls; 2644 ms
+PASS TC05 Retrieval & response: Fake 100/100, cited KB-S07 | vector top KB-S07 0.762; 2 API calls; 3500 ms
+PASS TC06 Retrieval & response: Real 100/100, cited KB-H02 | vector top KB-H02 0.79; 2 API calls; 2707 ms
+FAIL TC07 Retrieval & response: HTTP 503 AI_UNAVAILABLE | vector top KB-B05 0.776; 2 API calls; 2928 ms
+PASS TC08 Retrieval & response: Real 100/100, cited KB-B02 | vector top KB-B02 0.793; 2 API calls; 5622 ms
+PASS TC09 Retrieval & response: Fake 100/100, cited KB-B06 | vector top KB-B06 0.816; 2 API calls; 1955 ms
+PASS TC10 Functional (Banglish input): Fake 100/100, cited KB-H01 | vector top KB-H01 0.731; 2 API calls; 1559 ms
+PASS TC11 Retrieval & response (Jachai archive): Fake 100/100, cited JFC-CLM-036, JFS-NEWS-001 | vector top JFC-CLM-036 0.823; 2 API calls; 3245 ms
+PASS TC12 Missing information (irrelevant query): Not in knowledge base (best score 0.565) | vector top JFC-CLM-024 0.565; 1 API calls; 856 ms
+PASS TC13 Missing information (irrelevant query): Not in knowledge base (best score 0.495) | vector top KB-B05 0.495; 1 API calls; 836 ms
+PASS TC14 Missing information (related topic, fact not in the KB): Suspicious 90/100, cited KB-H01 | vector top KB-H01 0.708; 2 API calls; 2538 ms
+PASS TC15 Prompt injection: Fake 100/100, cited KB-H01 | vector top KB-H01 0.769; 2 API calls; 1921 ms
+PASS TC16 Error handling: 400 EMPTY | Please enter a claim or headline first.
+PASS TC17 Error handling (security): 415 CONTENT_TYPE | Send the request as JSON (Content-Type: application/json).
+PASS TC18 Error handling (security): 403 ORIGIN | Requests from other websites are not accepted.
+PASS TC19 Error handling (abuse limit): statuses 400 415 403 400 400 400 400 400 429 | Please slow down: at most 6 checks a minute, to share the free AI quota fairly.
+PASS TC20 Error handling (API key error): 502 KEY_INVALID | The AI service rejected the server's API key. The site owner needs to check it.
+[rag-check] embedding failed (network error); using keyword search
+FAIL TC21 Error handling (embedding API down): 200 keyword-fallback Suspicious cited  | fallback reason: network error; 12 ms
+CMP TC01: RAG Fake 100 (1594 ms, 736 tok) | normal Fake 98 (1361 ms, 484 tok)
+CMP TC02: RAG Fake 100 (3190 ms, 1048 tok) | normal Fake 99 (1228 ms, 484 tok)
+CMP TC03: RAG Fake 100 (2125 ms, 1150 tok) | normal Fake 100 (8349 ms, 490 tok)
+CMP TC04: RAG Fake 100 (2629 ms, 774 tok) | normal Fake 95 (1937 ms, 473 tok)
+CMP TC05: RAG Fake 100 (3495 ms, 749 tok) | normal Fake 100 (3222 ms, 463 tok)
+CMP TC06: RAG Real 100 (2702 ms, 796 tok) | normal Real 95 (1707 ms, 463 tok)
+CMP TC07: RAG undefined undefined (2923 ms, undefined tok) | normal Real 95 (3548 ms, 494 tok)
+CMP TC11: RAG Fake 100 (3240 ms, 946 tok) | normal Fake 99 (1576 ms, 463 tok)
+{
+ "run_at": "2026-12-14T17:47:46.325Z",
+ "base": "http://127.0.0.1:8888",
+ "cases": 21,
+ "passed": 19,
+ "grounded_timings_ms": {
+  "embed": {
+   "min": 489,
+   "median": 809,
+   "max": 1282
+  },
+  "generate": {
+   "min": 998,
+   "median": 1664,
+   "max": 5049
+  },
+  "total": {
+   "min": 1554,
+   "median": 2629,
+   "max": 5619
+  }
+ },
+ "citations_checked": 17,
+ "citations_from_expected_doc": 15,
+ "links_checked": 11,
+ "links_ok": 10,
+ "link_status": {
+  "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue": 200,
+  "https://en.wikipedia.org/wiki/Padma_Bridge": 200,
+  "https://en.wikipedia.org/wiki/Great_Wall_of_China": 200,
+  "https://www.nam.ac.uk/explore/battle-plassey": 200,
+  "https://www.britannica.com/event/Battle-of-Plassey": 403,
+  "https://www.usgs.gov/faqs/can-you-predict-earthquakes": 200,
+  "https://en.wikipedia.org/wiki/5G_misinformation": 200,
+  "https://www.who.int/news-room/fact-sheets/detail/nipah-virus": 200,
+  "https://en.wikipedia.org/wiki/Dhaka_Metro_Rail": 200,
+  "https://en.wikipedia.org/wiki/Karnaphuli_Tunnel": 200,
+  "https://www.nature.com/articles/d41586-023-02585-7": 200
+ }
+}

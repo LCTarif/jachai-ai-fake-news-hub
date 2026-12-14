@@ -78,13 +78,14 @@ Please paste only public news. The free Gemini tier may use inputs to improve Go
 
 ## What is inside the hub
 
-Jachai was built step by step during the YSSE internship. The AI Claim Analyzer is the newest page.
+Jachai was built step by step during the YSSE internship. The RAG Evidence Checker (Week 11) is the newest page.
 
 | Page | What it does |
 |---|---|
 | **Dashboard** | Live counts and charts from every claim, a quick AI check box and the latest claims |
 | **Claims** | One claim per file: the exact statement, how it was checked, the evidence, the verdict. Search, filter, CSV export |
 | **AI Analyzer** | Gemini API claim analysis with JSON output, a progress view, error handling and a human-review step |
+| **RAG Checker** | Retrieval-Augmented Generation: the claim is matched against a knowledge base of 89 documents (109 chunks), and Gemini answers only from the retrieved sources, with clickable [S#] citations, similarity scores and links. Optional side-by-side with the normal analyzer |
 | **Sources** | Does the publication exist, and does it really say what the AI claims? |
 | **Fake News** | Five AI-written fictional stories, broken into claims and checked, next to a version with only what could be verified |
 | **Bias & Comparison** | The same question sent to several AI tools, six bias flags per answer, and a balanced answer from cited research |
@@ -221,11 +222,31 @@ Every failure becomes a short message a normal user can understand, plus a code 
 
 ---
 
+### RAG Evidence Checker (Week 11)
+
+```mermaid
+flowchart LR
+    C[Claim] --> E["Embed<br/>gemini-embedding-001<br/>RETRIEVAL_QUERY, 768 dims"]
+    E --> S["Search 109 chunks<br/>cosine similarity"]
+    S -->|best score below 0.65| N["Not in knowledge base<br/>no answer call"]
+    S -->|up to 4 chunks| G["gemini-3.5-flash-lite<br/>answer only from S1-S4"]
+    G --> V["Check every [S#]<br/>no valid source = Suspicious"]
+    E -.->|embedding fails or 429| K[Keyword search BM25] --> S
+```
+
+- **Knowledge base:** 20 reference documents (WHO, USGS, UNESCO, Wikipedia; summarised in my own words with the source link and date) plus 69 of Jachai's own fact-check records. `npm run kb` cleans and chunks them, `npm run kb:embed` embeds them (5 free API calls) into `netlify/rag/vector-store.mjs`.
+- **Vector store:** a flat, exact index bundled with the function. 109 vectors do not need a database server.
+- **Cost:** two free API calls per grounded check (embed + answer), one when nothing relevant is found. RAG does not remove the free-tier limits; it adds one small embedding call.
+- **Safety:** the same checks as the analyzer plus JSON-only requests, same-site origin only, and a per-visitor limit of 6 checks a minute.
+
 ## Testing
 
 | Layer | Tool | Result |
 |---|---|---|
 | Server logic with a simulated Gemini (every error path, timeout, retry, output cleaning) | Node script, `npm test`, runs in GitHub Actions on every push to `main` and `redesign` | **21 / 21 passed** |
+| RAG endpoint with a simulated Gemini and a small test vector store | `tests/rag.test.mjs` (part of `npm test`) | **19 / 19 passed** |
+| Retrieval on the real knowledge base (21 queries, 4 with nothing relevant) | `tests/retrieval-eval.mjs` | right document first for 17 / 17; all 4 irrelevant queries stopped at the 0.65 threshold |
+| RAG end to end with the real free Gemini API | `tests/live-rag-tests.mjs` | see `tests/results/live-rag-results.json` |
 | Direct Gemini API + this site's endpoint | Postman web runner and Newman | **91 / 91 assertions passed** |
 | Live site in a real browser (14 different inputs + 5 error cases) | Playwright (Chromium) | All results recorded with screenshots |
 | New design: every page at 360 px and 390 px, dark mode, menu, analyzer progress | Playwright (Chromium) | No sideways scrolling, no console errors under the CSP |
@@ -251,7 +272,8 @@ The Postman collection is in [`postman/`](postman/). Import it, select the envir
 | Part | Technology |
 |---|---|
 | Front end | HTML, CSS, vanilla JavaScript (no framework, no build step), hand-written SVG charts, light + dark theme |
-| AI | Gemini API `generateContent` (REST), model `gemini-3.5-flash-lite`, JSON response schema, temperature 0.2 |
+| AI | Gemini API `generateContent` (REST), model `gemini-3.5-flash-lite`, JSON response schema, temperature 0.2 (0.1 for RAG) |
+| RAG | Gemini `gemini-embedding-001` (768 dimensions), flat in-memory vector store, BM25 keyword fallback, no framework |
 | Server | Netlify Functions (Node.js, ES modules, no npm packages) |
 | Hosting | Netlify, deployed from this repository: `redesign` → [jachai-fact-check.netlify.app](https://jachai-fact-check.netlify.app/), `main` → [jachai-ai-analyzer.netlify.app](https://jachai-ai-analyzer.netlify.app/) (the version submitted for Assignment 10) |
 | Security | Server-side key, CSP and security headers in `site/_headers`, input and output validation |
@@ -271,7 +293,7 @@ cp .env.example .env          # then put your key after GEMINI_API_KEY=
 npm run dev                   # open http://127.0.0.1:8888/#/analyzer
 ```
 
-`dev-server.mjs` serves `site/` with the same security headers as Netlify and runs the function at `/api/analyze-claim`. Nothing to install.
+`dev-server.mjs` serves `site/` with the same security headers as Netlify and runs the functions at `/api/analyze-claim` and `/api/rag-check`. Nothing to install. The RAG Checker is at `/#/rag`; the vector store is already built, so `npm run kb:embed` is only needed after you change `knowledge_base/documents/`.
 
 ## Deploy your own
 
@@ -296,9 +318,21 @@ jachai-ai-fake-news-hub/
 │   ├── js/store.js · data.js · charts.js
 │   └── assets/                    logo, diagrams and the link preview image
 ├── netlify/functions/
-│   └── analyze-claim.mjs          Gemini call, validation, retry, error mapping
+│   ├── analyze-claim.mjs          Gemini call, validation, retry, error mapping
+│   └── rag-check.mjs              RAG endpoint: embed, retrieve, answer, check citations
+├── netlify/rag/
+│   ├── rag-core.mjs               search, threshold, prompt, citation check
+│   └── vector-store.mjs           109 chunks x 768 numbers (built, no key inside)
+├── knowledge_base/
+│   ├── documents/                 20 reference documents with source, date and link
+│   ├── build-knowledge-base.mjs   load, clean, chunk, embed
+│   └── processed/                 documents, chunks and build log (JSON)
+├── site/kb/knowledge-base.json    the public copy shown in the knowledge base browser
 ├── tests/
-│   └── mock-gemini.test.mjs       21 server tests with a simulated Gemini
+│   ├── mock-gemini.test.mjs       21 server tests with a simulated Gemini
+│   ├── rag.test.mjs               19 RAG tests with a simulated Gemini
+│   ├── retrieval-eval.mjs         retrieval quality on the real knowledge base
+│   └── live-rag-tests.mjs         end-to-end tests with the real free API
 ├── postman/                       collection (15 requests, 91 tests) + env template
 ├── docs/                          banner and screenshots for this README
 ├── .github/workflows/tests.yml    runs npm test on every push to main / redesign
@@ -316,6 +350,7 @@ jachai-ai-fake-news-hub/
 - **No web browsing:** recent events are usually labelled *Suspicious*, and links cannot be opened.
 - **Three labels only:** an opinion ("X is the best food") ends up as *Suspicious*.
 - **Prototype storage:** the Claims desk saves data in the visitor's own browser.
+- **RAG knows only its knowledge base:** 89 documents. A claim outside it gets "Not in knowledge base", not a guess. The per-visitor limit is kept in memory, so it is best effort on serverless.
 
 ## Roadmap
 

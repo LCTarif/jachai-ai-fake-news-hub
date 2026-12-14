@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Segoe UI, Arial, sans-serif">
+  <title>Jachai RAG architecture: offline knowledge base build and online query flow</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#166534"/></marker>
+    <style>
+      .lane{fill:#f6f8f5;stroke:#d9dbd4;stroke-width:1.5}
+      .box{fill:#fff;stroke:#b7c4bb;stroke-width:1.5}
+      .key{fill:#e8f2ec;stroke:#166534;stroke-width:2}
+      .ai{fill:#fff8eb;stroke:#d97706;stroke-width:2}
+      .warn{fill:#f1f5f9;stroke:#64748b;stroke-width:1.5;stroke-dasharray:5 4}
+      .t{font-size:15px;font-weight:700;fill:#15181d}
+      .s{font-size:12.5px;fill:#545b66}
+      .h{font-size:18px;font-weight:800;fill:#14532d}
+      .n{font-size:12px;font-weight:700;fill:#fff}
+      .l{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#a)}
+      .lg{stroke:#166534;stroke-width:2.2;fill:none;marker-end:url(#g)}
+      .lab{font-size:12px;fill:#475569;font-style:italic}
+    </style>
+  </defs>
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="30" y="40" font-size="24" font-weight="800" fill="#15181d">Jachai RAG Evidence Checker: how it works</text>
+  <text x="30" y="64" class="s">Part A runs once when the knowledge base changes. Part B runs for every claim a visitor checks.</text>
+
+  <!-- Part A -->
+  <rect x="20" y="82" width="1160" height="196" rx="16" class="lane"/>
+  <text x="40" y="110" class="h">A. Build the knowledge base (offline, npm run kb:embed)</text>
+  <g>
+    <rect x="40" y="128" width="200" height="128" rx="12" class="box"/>
+    <text x="56" y="154" class="t">1. Collect</text>
+    <text x="56" y="176" class="s">20 reference documents</text>
+    <text x="56" y="193" class="s">(WHO, USGS, UNESCO,</text>
+    <text x="56" y="210" class="s">Wikipedia) + 69 Jachai</text>
+    <text x="56" y="227" class="s">fact-check records</text>
+    <text x="56" y="244" class="s" font-weight="700">= 89 documents</text>
+  </g>
+  <g>
+    <rect x="268" y="128" width="200" height="128" rx="12" class="box"/>
+    <text x="284" y="154" class="t">2. Clean</text>
+    <text x="284" y="176" class="s">Unicode normalised,</text>
+    <text x="284" y="193" class="s">invisible characters and</text>
+    <text x="284" y="210" class="s">links removed from text,</text>
+    <text x="284" y="227" class="s">empty and duplicate</text>
+    <text x="284" y="244" class="s">documents dropped</text>
+  </g>
+  <g>
+    <rect x="496" y="128" width="200" height="128" rx="12" class="box"/>
+    <text x="512" y="154" class="t">3. Chunk</text>
+    <text x="512" y="176" class="s">Paragraph-aware split,</text>
+    <text x="512" y="193" class="s">about 80-140 words,</text>
+    <text x="512" y="210" class="s">1-sentence overlap</text>
+    <text x="512" y="227" class="s">for long paragraphs</text>
+    <text x="512" y="244" class="s" font-weight="700">= 109 chunks</text>
+  </g>
+  <g>
+    <rect x="724" y="128" width="200" height="128" rx="12" class="ai"/>
+    <text x="740" y="154" class="t">4. Embed</text>
+    <text x="740" y="176" class="s">gemini-embedding-001</text>
+    <text x="740" y="193" class="s">(free tier), task</text>
+    <text x="740" y="210" class="s">RETRIEVAL_DOCUMENT,</text>
+    <text x="740" y="227" class="s">768 numbers per chunk,</text>
+    <text x="740" y="244" class="s">5 batch API calls</text>
+  </g>
+  <g>
+    <rect x="952" y="128" width="208" height="128" rx="12" class="key"/>
+    <text x="968" y="154" class="t">5. Vector store</text>
+    <text x="968" y="176" class="s">vector-store.mjs:</text>
+    <text x="968" y="193" class="s">109 normalised vectors</text>
+    <text x="968" y="210" class="s">+ text + source metadata,</text>
+    <text x="968" y="227" class="s">bundled with the server</text>
+    <text x="968" y="244" class="s">function (flat index)</text>
+  </g>
+  <path d="M240 192H262" class="l"/><path d="M468 192H490" class="l"/><path d="M696 192H718" class="l"/><path d="M924 192H946" class="l"/>
+
+  <!-- Part B -->
+  <rect x="20" y="296" width="1160" height="444" rx="16" class="lane"/>
+  <text x="40" y="324" class="h">B. Check a claim (online, POST /api/rag-check on Netlify)</text>
+
+  <rect x="40" y="344" width="200" height="112" rx="12" class="box"/>
+  <text x="56" y="370" class="t">RAG Checker page</text>
+  <text x="56" y="392" class="s">Visitor types a claim</text>
+  <text x="56" y="409" class="s">(English, Bangla or</text>
+  <text x="56" y="426" class="s">Banglish). The API key</text>
+  <text x="56" y="443" class="s">never reaches the browser.</text>
+
+  <rect x="268" y="344" width="200" height="112" rx="12" class="box"/>
+  <text x="284" y="370" class="t">Server checks</text>
+  <text x="284" y="392" class="s">POST + JSON only, same</text>
+  <text x="284" y="409" class="s">website only, 6 a minute</text>
+  <text x="284" y="426" class="s">per visitor, tags removed,</text>
+  <text x="284" y="443" class="s">8-1000 characters</text>
+
+  <rect x="496" y="344" width="200" height="112" rx="12" class="ai"/>
+  <text x="512" y="370" class="t">Embed the claim</text>
+  <text x="512" y="392" class="s">Same embedding model,</text>
+  <text x="512" y="409" class="s">task RETRIEVAL_QUERY</text>
+  <text x="512" y="426" class="s" font-weight="700">API call 1</text>
+  <text x="512" y="443" class="s">(about 1 second)</text>
+
+  <rect x="724" y="344" width="200" height="112" rx="12" class="key"/>
+  <text x="740" y="370" class="t">Retrieve</text>
+  <text x="740" y="392" class="s">Cosine similarity with all</text>
+  <text x="740" y="409" class="s">109 chunks, top 5 shown,</text>
+  <text x="740" y="426" class="s">up to 4 with score >= 0.65</text>
+  <text x="740" y="443" class="s">go to the model</text>
+
+  <rect x="952" y="344" width="208" height="112" rx="12" class="warn"/>
+  <text x="968" y="370" class="t">Nothing relevant?</text>
+  <text x="968" y="392" class="s">Answer "Not in knowledge</text>
+  <text x="968" y="409" class="s">base". No answer call,</text>
+  <text x="968" y="426" class="s">so only 1 API call is</text>
+  <text x="968" y="443" class="s">used. Nothing is guessed.</text>
+
+  <path d="M240 400H262" class="l"/><path d="M468 400H490" class="l"/><path d="M696 400H718" class="l"/><path d="M924 400H946" class="l"/>
+  <text x="926" y="390" class="lab"> </text>
+
+  <rect x="496" y="482" width="200" height="72" rx="12" class="warn"/>
+  <text x="512" y="506" class="t">Fallback</text>
+  <text x="512" y="526" class="s">Embedding fails or 429:</text>
+  <text x="512" y="543" class="s">keyword (BM25) search</text>
+  <path d="M596 456V476" class="l"/>
+  <path d="M696 518H780V462" class="l"/>
+
+  <rect x="724" y="590" width="200" height="128" rx="12" class="ai"/>
+  <text x="740" y="616" class="t">Generate</text>
+  <text x="740" y="638" class="s">gemini-3.5-flash-lite gets</text>
+  <text x="740" y="655" class="s">the claim + sources S1-S4.</text>
+  <text x="740" y="672" class="s">Rule: use only these and</text>
+  <text x="740" y="689" class="s">cite [S#]. JSON answer.</text>
+  <text x="740" y="706" class="s" font-weight="700">API call 2</text>
+  <path d="M860 456V584" class="lg"/>
+  <text x="868" y="528" class="lab">relevant chunks</text>
+
+  <rect x="496" y="590" width="200" height="128" rx="12" class="key"/>
+  <text x="512" y="616" class="t">Verify sources</text>
+  <text x="512" y="638" class="s">Every [S#] must be a</text>
+  <text x="512" y="655" class="s">retrieved chunk. Unknown</text>
+  <text x="512" y="672" class="s">ids removed. Real/Fake</text>
+  <text x="512" y="689" class="s">with no valid source is</text>
+  <text x="512" y="706" class="s">changed to Suspicious.</text>
+  <path d="M724 654H702" class="lg"/>
+
+  <rect x="40" y="590" width="428" height="128" rx="12" class="box"/>
+  <text x="56" y="616" class="t">Answer shown on the page</text>
+  <text x="56" y="638" class="s">Label + evidence strength, answer with clickable [S#] citations,</text>
+  <text x="56" y="655" class="s">the 5 retrieved chunks with scores and links ("Cited", "Sent to</text>
+  <text x="56" y="672" class="s">Gemini" or "below threshold"), timings, API calls and tokens.</text>
+  <text x="56" y="689" class="s">Optional: the same claim through the Week 10 analyzer (no RAG)</text>
+  <text x="56" y="706" class="s">for a side-by-side comparison. A human makes the final call.</text>
+  <path d="M496 654H474" class="lg"/>
+  <path d="M1056 456V560H140V584" class="l"/>
+  <text x="600" y="576" class="lab"> </text>
+</svg>

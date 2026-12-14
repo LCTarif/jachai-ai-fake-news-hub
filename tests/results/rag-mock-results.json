@@ -1,0 +1,217 @@
+[
+  {
+    "id": "R01",
+    "what": "GET instead of POST",
+    "expected": "405 METHOD",
+    "got": "405 METHOD",
+    "api_calls": "none",
+    "top_match": "-",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R02",
+    "what": "Form or text body instead of JSON (cross-site style request)",
+    "expected": "415 CONTENT_TYPE",
+    "got": "415 CONTENT_TYPE",
+    "api_calls": "none",
+    "top_match": "-",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R03",
+    "what": "Request from another website (Origin header)",
+    "expected": "403 ORIGIN",
+    "got": "403 ORIGIN",
+    "api_calls": "none",
+    "top_match": "-",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R04",
+    "what": "Claim made only of tags is empty after cleaning",
+    "expected": "400 EMPTY",
+    "got": "400 EMPTY",
+    "api_calls": "none",
+    "top_match": "-",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R05",
+    "what": "Claim is a number, not text",
+    "expected": "400 BAD_TYPE",
+    "got": "400 BAD_TYPE",
+    "api_calls": "none",
+    "top_match": "-",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R06",
+    "what": "Claim over 1000 characters",
+    "expected": "413 TOO_LONG",
+    "got": "413 TOO_LONG",
+    "api_calls": "none",
+    "top_match": "-",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R07",
+    "what": "Relevant claim: retrieves the dengue chunk and answers with a valid citation",
+    "expected": "200 grounded",
+    "got": "200 grounded",
+    "api_calls": "embed+generate",
+    "top_match": "KB-H01 1",
+    "label": "Fake",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R08",
+    "what": "Unrelated claim: nothing relevant, no generation call",
+    "expected": "200 not-grounded",
+    "got": "200 not-grounded",
+    "api_calls": "embed",
+    "top_match": "KB-H01 0.605",
+    "label": "Suspicious",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R09",
+    "what": "Embedding API out of quota (429): keyword fallback still finds the Padma chunk",
+    "expected": "200 fallback",
+    "got": "200 grounded (keyword fallback)",
+    "api_calls": "embed+generate",
+    "top_match": "KB-B01 0.466",
+    "label": "Real",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R10",
+    "what": "Model cites a source that was not retrieved ([S9]): citation removed, verdict downgraded",
+    "expected": "200 downgraded",
+    "got": "200 grounded",
+    "api_calls": "embed+generate",
+    "top_match": "KB-H01 1",
+    "label": "Suspicious",
+    "problems": [
+      "citation S9 does not match any retrieved source and was removed",
+      "citation S9 does not match any retrieved source and was removed",
+      "sources_used lists S9, which was not retrieved",
+      "a Fake verdict cited no retrieved source, so it was changed to Suspicious"
+    ],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R11",
+    "what": "Generation step hits the free limit (429): error says which step",
+    "expected": "429 RATE_LIMIT",
+    "got": "429 RATE_LIMIT",
+    "api_calls": "embed+generate",
+    "top_match": "KB-H01 1",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R12",
+    "what": "Invalid API key on embedding: clear error, no generation",
+    "expected": "502 KEY_INVALID",
+    "got": "502 KEY_INVALID",
+    "api_calls": "embed",
+    "top_match": "-",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R13",
+    "what": "Model answer is not JSON",
+    "expected": "502 BAD_AI_JSON",
+    "got": "502 BAD_AI_JSON",
+    "api_calls": "embed+generate",
+    "top_match": "KB-H01 1",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R14",
+    "what": "Answer step busy once (503), then OK: one retry, grounded answer",
+    "expected": "200 grounded",
+    "got": "200 grounded",
+    "api_calls": "embed+generate+generate",
+    "top_match": "KB-H01 1",
+    "label": "Fake",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "R15",
+    "what": "Answer step busy twice (503): stops after one retry with a clear error",
+    "expected": "503 AI_UNAVAILABLE",
+    "got": "503 AI_UNAVAILABLE",
+    "api_calls": "embed+generate+generate",
+    "top_match": "KB-H01 1",
+    "label": "-",
+    "problems": [],
+    "key_in_response": false,
+    "pass": true
+  },
+  {
+    "id": "U01",
+    "what": "cleanText removes invisible characters, links and extra spaces",
+    "pass": true
+  },
+  {
+    "id": "U02",
+    "what": "chunkText keeps short paragraphs together and splits long ones",
+    "pass": true
+  },
+  {
+    "id": "U03",
+    "what": "keywordSearch ranks the matching chunk first",
+    "pass": true
+  },
+  {
+    "id": "U04",
+    "what": "selectContext drops matches far below the best one",
+    "pass": true
+  },
+  {
+    "id": "U05",
+    "what": "checkRagAnswer keeps valid citations and removes unknown ones",
+    "pass": true
+  },
+  {
+    "id": "U06",
+    "what": "cleanClaim strips claim/source tags before validation",
+    "pass": true
+  }
+]

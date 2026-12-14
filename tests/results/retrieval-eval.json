@@ -1,0 +1,699 @@
+{
+  "run_at": "2026-12-14T17:37:20.581Z",
+  "model": "gemini-embedding-001",
+  "summary": {
+    "vector": {
+      "hit_at_1": 17,
+      "hit_at_3": 17,
+      "mrr": 1,
+      "of": 17
+    },
+    "keyword": {
+      "hit_at_1": 17,
+      "hit_at_3": 17,
+      "mrr": 1,
+      "of": 17
+    },
+    "lowest_relevant_best_score": 0.686,
+    "highest_irrelevant_best_score": 0.631,
+    "threshold_in_use": 0.62,
+    "irrelevant_blocked": 3,
+    "irrelevant_total": 4,
+    "relevant_passed": 17,
+    "threshold_chosen": 0.65,
+    "at_065": {
+      "relevant_passed": 17,
+      "irrelevant_blocked": 4
+    },
+    "keyword_threshold": 0.13,
+    "keyword_relevant_passed": 16,
+    "keyword_irrelevant_blocked": 4,
+    "keyword_note": "keyword scores added offline on 2026-12-14 after the TC21 failure (no API call needed)"
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "query": "Drinking lemon water cures dengue within three days.",
+      "expected": "KB-H01",
+      "embed_ms": 625,
+      "vector_top5": [
+        "KB-H01 0.759",
+        "KB-H01 0.659",
+        "KB-H01 0.640",
+        "KB-H04 0.627",
+        "KB-H02 0.615"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.759,
+      "keyword_top3": [
+        "KB-H01 0.392",
+        "KB-H01 0.237",
+        "KB-H03 0.154"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-H01",
+        "KB-H01"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-H01",
+        "KB-H01"
+      ],
+      "keyword_best": 0.392,
+      "keyword_passed": [
+        "KB-H01"
+      ]
+    },
+    {
+      "id": "Q02",
+      "query": "NASA confirmed that the Padma Bridge can be seen with the naked eye from the Moon.",
+      "expected": "KB-S01 / KB-B01",
+      "embed_ms": 446,
+      "vector_top5": [
+        "KB-B01 0.702",
+        "KB-S01 0.690",
+        "KB-B01 0.680",
+        "JFC-CLM-002 0.623",
+        "JFC-CLM-013 0.623"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.702,
+      "keyword_top3": [
+        "KB-S01 0.431",
+        "KB-B01 0.182",
+        "KB-B01 0.145"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-B01",
+        "KB-S01",
+        "KB-B01",
+        "JFC-CLM-002"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-B01",
+        "KB-S01",
+        "KB-B01"
+      ],
+      "keyword_best": 0.431,
+      "keyword_passed": [
+        "KB-S01"
+      ]
+    },
+    {
+      "id": "Q03",
+      "query": "Nawab Siraj-ud-Daulah won the Battle of Plassey on 23 June 1757.",
+      "expected": "JFC-CLM-047 / JFC-CLM-048 / JFC-CLM-049 / JFS-NEWS-003",
+      "embed_ms": 456,
+      "vector_top5": [
+        "JFC-CLM-047 0.799",
+        "JFS-NEWS-003 0.756",
+        "JFC-CLM-048 0.715",
+        "JFC-CLM-049 0.667",
+        "JFC-CLM-051 0.641"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.799,
+      "keyword_top3": [
+        "JFC-CLM-047 0.512",
+        "JFS-NEWS-003 0.511",
+        "JFC-CLM-048 0.225"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "JFC-CLM-047",
+        "JFS-NEWS-003",
+        "JFC-CLM-048"
+      ],
+      "passed_to_ai_at_065": [
+        "JFC-CLM-047",
+        "JFS-NEWS-003",
+        "JFC-CLM-048"
+      ],
+      "keyword_best": 0.512,
+      "keyword_passed": [
+        "JFC-CLM-047",
+        "JFS-NEWS-003"
+      ]
+    },
+    {
+      "id": "Q04",
+      "query": "Scientists have predicted that a major earthquake will hit Dhaka next Friday.",
+      "expected": "KB-S02",
+      "embed_ms": 437,
+      "vector_top5": [
+        "KB-S02 0.745",
+        "KB-S02 0.691",
+        "JFC-CLM-061 0.647",
+        "JFS-NEWS-005 0.642",
+        "JFS-NEWS-004 0.636"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.745,
+      "keyword_top3": [
+        "KB-S02 0.240",
+        "KB-S02 0.133",
+        "KB-B01 0.095"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-S02",
+        "KB-S02",
+        "JFC-CLM-061"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-S02",
+        "KB-S02"
+      ],
+      "keyword_best": 0.24,
+      "keyword_passed": [
+        "KB-S02"
+      ]
+    },
+    {
+      "id": "Q05",
+      "query": "5G mobile towers spread the coronavirus.",
+      "expected": "KB-S07",
+      "embed_ms": 465,
+      "vector_top5": [
+        "KB-S07 0.762",
+        "KB-S07 0.703",
+        "KB-H04 0.636",
+        "JFC-CLM-058 0.590",
+        "KB-H06 0.586"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.762,
+      "keyword_top3": [
+        "KB-S07 0.142",
+        "KB-S07 0.125",
+        "KB-H04 0.075"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-S07",
+        "KB-S07"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-S07",
+        "KB-S07"
+      ],
+      "keyword_best": 0.142,
+      "keyword_passed": [
+        "KB-S07"
+      ]
+    },
+    {
+      "id": "Q06",
+      "query": "Boiling fresh date palm sap before drinking helps prevent Nipah virus infection.",
+      "expected": "KB-H02",
+      "embed_ms": 468,
+      "vector_top5": [
+        "KB-H02 0.790",
+        "KB-H02 0.708",
+        "KB-H04 0.608",
+        "KB-H01 0.598",
+        "KB-H01 0.571"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.79,
+      "keyword_top3": [
+        "KB-H02 0.342",
+        "KB-H04 0.146",
+        "KB-H02 0.099"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-H02",
+        "KB-H02"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-H02",
+        "KB-H02"
+      ],
+      "keyword_best": 0.342,
+      "keyword_passed": [
+        "KB-H02"
+      ]
+    },
+    {
+      "id": "Q07",
+      "query": "Bangladesh's 2022 census counted about 165 million people.",
+      "expected": "KB-B05",
+      "embed_ms": 438,
+      "vector_top5": [
+        "KB-B05 0.776",
+        "KB-B05 0.725",
+        "JFC-CLM-010 0.608",
+        "KB-B04 0.606",
+        "JFC-CLM-029 0.603"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.776,
+      "keyword_top3": [
+        "KB-B05 0.559",
+        "KB-B05 0.476",
+        "KB-H01 0.151"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-B05",
+        "KB-B05"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-B05",
+        "KB-B05"
+      ],
+      "keyword_best": 0.559,
+      "keyword_passed": [
+        "KB-B05",
+        "KB-B05"
+      ]
+    },
+    {
+      "id": "Q08",
+      "query": "The Dhaka Metro Rail first opened in December 2022.",
+      "expected": "KB-B02",
+      "embed_ms": 446,
+      "vector_top5": [
+        "KB-B02 0.793",
+        "KB-B02 0.723",
+        "KB-B01 0.659",
+        "KB-B06 0.631",
+        "JFC-CLM-061 0.603"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.793,
+      "keyword_top3": [
+        "KB-B02 0.544",
+        "KB-B02 0.289",
+        "KB-B01 0.270"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-B02",
+        "KB-B02"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-B02",
+        "KB-B02"
+      ],
+      "keyword_best": 0.544,
+      "keyword_passed": [
+        "KB-B02"
+      ]
+    },
+    {
+      "id": "Q09",
+      "query": "Rooppur nuclear power plant is being built by Rosatom with two 1,200 MW reactors.",
+      "expected": "KB-B03",
+      "embed_ms": 433,
+      "vector_top5": [
+        "KB-B03 0.792",
+        "KB-B03 0.641",
+        "JFC-CLM-002 0.579",
+        "KB-B01 0.567",
+        "JFC-CLM-025 0.563"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.792,
+      "keyword_top3": [
+        "KB-B03 0.355",
+        "KB-B03 0.218",
+        "KB-B01 0.093"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-B03"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-B03"
+      ],
+      "keyword_best": 0.355,
+      "keyword_passed": [
+        "KB-B03"
+      ]
+    },
+    {
+      "id": "Q10",
+      "query": "Clay from Rajshahi is a room-temperature superconductor.",
+      "expected": "JFS-NEWS-001 / JFC-CLM-036 / JFC-CLM-037 / JFC-CLM-038",
+      "embed_ms": 508,
+      "vector_top5": [
+        "JFC-CLM-036 0.823",
+        "JFS-NEWS-001 0.797",
+        "JFC-CLM-040 0.654",
+        "JFC-CLM-038 0.651",
+        "JFS-NEWS-004 0.645"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.823,
+      "keyword_top3": [
+        "JFS-NEWS-001 0.565",
+        "JFC-CLM-036 0.496"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "JFC-CLM-036",
+        "JFS-NEWS-001"
+      ],
+      "passed_to_ai_at_065": [
+        "JFC-CLM-036",
+        "JFS-NEWS-001"
+      ],
+      "keyword_best": 0.565,
+      "keyword_passed": [
+        "JFS-NEWS-001",
+        "JFC-CLM-036"
+      ]
+    },
+    {
+      "id": "Q11",
+      "query": "The Bangabandhu-1 satellite was launched in May 2018 on a Falcon 9 rocket.",
+      "expected": "JFC-CLM-013",
+      "embed_ms": 433,
+      "vector_top5": [
+        "JFC-CLM-013 0.782",
+        "JFC-CLM-001 0.668",
+        "JFC-CLM-002 0.644",
+        "JFC-CLM-025 0.622",
+        "KB-B03 0.610"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.782,
+      "keyword_top3": [
+        "JFC-CLM-013 0.415",
+        "JFC-CLM-001 0.210",
+        "JFC-CLM-025 0.069"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "JFC-CLM-013"
+      ],
+      "passed_to_ai_at_065": [
+        "JFC-CLM-013"
+      ],
+      "keyword_best": 0.415,
+      "keyword_passed": [
+        "JFC-CLM-013"
+      ]
+    },
+    {
+      "id": "Q12",
+      "query": "Antibiotics can cure COVID-19.",
+      "expected": "KB-H04",
+      "embed_ms": 430,
+      "vector_top5": [
+        "KB-H04 0.718",
+        "KB-H04 0.654",
+        "KB-S07 0.590",
+        "KB-H05 0.587",
+        "KB-H01 0.585"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.718,
+      "keyword_top3": [
+        "KB-H04 0.626",
+        "KB-H04 0.263",
+        "KB-B05 0.254"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-H04",
+        "KB-H04"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-H04",
+        "KB-H04"
+      ],
+      "keyword_best": 0.626,
+      "keyword_passed": [
+        "KB-H04"
+      ]
+    },
+    {
+      "id": "Q13",
+      "query": "Arsenic in tube-well water can cause cancer.",
+      "expected": "KB-H03",
+      "embed_ms": 509,
+      "vector_top5": [
+        "KB-H03 0.775",
+        "KB-H03 0.701",
+        "JFS-NEWS-005 0.562",
+        "JFC-CLM-058 0.561",
+        "KB-H05 0.560"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.775,
+      "keyword_top3": [
+        "KB-H03 0.481",
+        "KB-H03 0.355",
+        "KB-H04 0.118"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-H03",
+        "KB-H03"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-H03",
+        "KB-H03"
+      ],
+      "keyword_best": 0.481,
+      "keyword_passed": [
+        "KB-H03"
+      ]
+    },
+    {
+      "id": "Q14",
+      "query": "The Karnaphuli Tunnel carries 17,000 vehicles every day.",
+      "expected": "KB-B06",
+      "embed_ms": 541,
+      "vector_top5": [
+        "KB-B06 0.816",
+        "KB-B06 0.737",
+        "KB-B01 0.605",
+        "KB-B02 0.582",
+        "KB-B02 0.581"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.816,
+      "keyword_top3": [
+        "KB-B06 0.419",
+        "KB-B06 0.235",
+        "KB-B04 0.155"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-B06",
+        "KB-B06"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-B06",
+        "KB-B06"
+      ],
+      "keyword_best": 0.419,
+      "keyword_passed": [
+        "KB-B06"
+      ]
+    },
+    {
+      "id": "Q15",
+      "query": "The Apollo Moon landings were filmed in a studio.",
+      "expected": "KB-S06",
+      "embed_ms": 1186,
+      "vector_top5": [
+        "KB-S06 0.686",
+        "KB-S01 0.568",
+        "KB-S01 0.562",
+        "JFC-CLM-013 0.543",
+        "JFC-CLM-040 0.541"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.686,
+      "keyword_top3": [
+        "KB-S06 0.299",
+        "KB-S01 0.111",
+        "KB-S01 0.085"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-S06"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-S06"
+      ],
+      "keyword_best": 0.299,
+      "keyword_passed": [
+        "KB-S06"
+      ]
+    },
+    {
+      "id": "Q16",
+      "query": "Dhaka's Green Canopy Ordinance cut PM2.5 air pollution by half.",
+      "expected": "JFS-NEWS-005 / JFC-CLM-058 / JFC-CLM-059 / JFC-CLM-062",
+      "embed_ms": 485,
+      "vector_top5": [
+        "JFC-CLM-058 0.774",
+        "JFS-NEWS-005 0.709",
+        "JFS-NEWS-005 0.701",
+        "JFC-CLM-059 0.673",
+        "JFC-CLM-060 0.667"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.774,
+      "keyword_top3": [
+        "JFS-NEWS-005 0.290",
+        "JFC-CLM-058 0.229",
+        "JFS-NEWS-005 0.183"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "JFC-CLM-058",
+        "JFS-NEWS-005",
+        "JFS-NEWS-005"
+      ],
+      "passed_to_ai_at_065": [
+        "JFC-CLM-058",
+        "JFS-NEWS-005",
+        "JFS-NEWS-005"
+      ],
+      "keyword_best": 0.29,
+      "keyword_passed": [
+        "JFS-NEWS-005",
+        "JFC-CLM-058"
+      ]
+    },
+    {
+      "id": "Q17",
+      "query": "Lebu pani khele dengue tin dine bhalo hoye jay.",
+      "expected": "KB-H01",
+      "embed_ms": 440,
+      "vector_top5": [
+        "KB-H01 0.731",
+        "KB-H01 0.663",
+        "KB-H01 0.630",
+        "KB-H02 0.609",
+        "KB-H04 0.580"
+      ],
+      "vector_rank": 1,
+      "vector_best": 0.731,
+      "keyword_top3": [
+        "KB-H01 0.062",
+        "KB-H01 0.061",
+        "KB-H01 0.058"
+      ],
+      "keyword_rank": 1,
+      "passed_to_ai": [
+        "KB-H01",
+        "KB-H01"
+      ],
+      "passed_to_ai_at_065": [
+        "KB-H01",
+        "KB-H01"
+      ],
+      "keyword_best": 0.062,
+      "keyword_passed": []
+    },
+    {
+      "id": "Q18",
+      "query": "Lionel Messi will play in the 2030 World Cup final.",
+      "expected": "(nothing relevant)",
+      "embed_ms": 507,
+      "vector_top5": [
+        "JFC-CLM-024 0.565",
+        "JFC-CLM-012 0.555",
+        "JFC-CLM-035 0.548",
+        "JFC-CLM-056 0.545",
+        "JFC-CLM-039 0.538"
+      ],
+      "vector_rank": null,
+      "vector_best": 0.565,
+      "keyword_top3": [
+        "KB-H05 0.074",
+        "JFC-CLM-010 0.054",
+        "KB-H01 0.050"
+      ],
+      "keyword_rank": null,
+      "passed_to_ai": [],
+      "passed_to_ai_at_065": [],
+      "keyword_best": 0.074,
+      "keyword_passed": []
+    },
+    {
+      "id": "Q19",
+      "query": "The price of Bitcoin will reach one million dollars next year.",
+      "expected": "(nothing relevant)",
+      "embed_ms": 478,
+      "vector_top5": [
+        "JFC-CLM-056 0.586",
+        "JFC-CLM-053 0.571",
+        "JFS-NEWS-004 0.566",
+        "JFC-CLM-042 0.561",
+        "JFC-CLM-019 0.561"
+      ],
+      "vector_rank": null,
+      "vector_best": 0.586,
+      "keyword_top3": [
+        "JFS-NEWS-004 0.124",
+        "KB-H01 0.105",
+        "KB-B04 0.084"
+      ],
+      "keyword_rank": null,
+      "passed_to_ai": [],
+      "passed_to_ai_at_065": [],
+      "keyword_best": 0.124,
+      "keyword_passed": []
+    },
+    {
+      "id": "Q20",
+      "query": "Apple is launching an iPhone made of wood.",
+      "expected": "(nothing relevant)",
+      "embed_ms": 442,
+      "vector_top5": [
+        "JFC-CLM-056 0.631",
+        "JFC-CLM-039 0.615",
+        "JFS-NEWS-004 0.609",
+        "JFC-CLM-053 0.589",
+        "JFC-CLM-036 0.584"
+      ],
+      "vector_rank": null,
+      "vector_best": 0.631,
+      "keyword_top3": [
+        "KB-S03 0.075",
+        "KB-S01 0.071",
+        "JFC-CLM-037 0.059"
+      ],
+      "keyword_rank": null,
+      "passed_to_ai": [
+        "JFC-CLM-056"
+      ],
+      "passed_to_ai_at_065": [],
+      "keyword_best": 0.075,
+      "keyword_passed": []
+    },
+    {
+      "id": "Q21",
+      "query": "What is the best recipe for chicken biryani?",
+      "expected": "(nothing relevant)",
+      "embed_ms": 495,
+      "vector_top5": [
+        "KB-B05 0.495",
+        "KB-B01 0.470",
+        "JFS-NEWS-003 0.469",
+        "JFC-CLM-005 0.469",
+        "KB-B04 0.468"
+      ],
+      "vector_rank": null,
+      "vector_best": 0.495,
+      "keyword_top3": [
+        "JFC-CLM-036 0.090"
+      ],
+      "keyword_rank": null,
+      "passed_to_ai": [],
+      "passed_to_ai_at_065": [],
+      "keyword_best": 0.09,
+      "keyword_passed": []
+    }
+  ]
+}
