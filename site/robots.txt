@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jachai-fact-check.vercel.app/sitemap.xml

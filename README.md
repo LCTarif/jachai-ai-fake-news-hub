@@ -339,11 +339,15 @@ npm run dev                   # open http://127.0.0.1:8888/#/analyzer
 
 ## Deploy your own
 
-1. Fork this repository and import it in **Netlify** (`netlify.toml` already sets `site/` and `netlify/functions/`).
-2. In **Project configuration → Environment variables**, add `GEMINI_API_KEY` and tick **Contains secret values**.
-3. Deploy. The analyzer is at `/#/analyzer`.
+**Vercel (recommended).** Import the repository in Vercel. `vercel.json` already serves `site/`, sends the security headers, and `api/` runs the same two handlers as Netlify. Add `GEMINI_API_KEY` under **Settings → Environment Variables** (mark it Sensitive), then deploy.
 
-Optional: set `GEMINI_MODEL` to change the model (the backup is `gemini-3.1-flash-lite`).
+**Netlify.** Import the repository in Netlify (`netlify.toml` sets `site/` and `netlify/functions/`), add `GEMINI_API_KEY` under **Project configuration → Environment variables**, then deploy.
+
+Optional settings: `GEMINI_MODEL` (backup `gemini-3.1-flash-lite`); visitor limits `ANALYZER_PER_MINUTE` (5), `ANALYZER_PER_DAY` (50), `ANALYZER_DAILY_CAP` (300), `RAG_PER_MINUTE` (6), `RAG_PER_DAY` (60), `RAG_DAILY_CAP` (300). The limits are kept in each running server instance, so they slow abuse a lot but cannot make a free quota fully abuse-proof.
+
+### SQA fixes (December 2026)
+
+All 34 bugs from the two SQA rounds (13 and 17 December 2026) are fixed on this version: per-visitor limits, a one-hour answer cache and safe origin checks on both AI endpoints, a strict Content-Security-Policy with no inline styles, form range checks, safe CSV export, checked backup import, two-tab safety, keyboard and contrast fixes, and RAG page fixes (saving a RAG result, clearer not-found card, knowledge base retry, citation focus, and the WHO cholera prevention facts). `tests/sqa-fixes.test.mjs` covers the server fixes.
 
 ---
 

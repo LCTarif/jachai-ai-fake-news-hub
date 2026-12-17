@@ -416,7 +416,7 @@
           <div class="story-head"><div><span class="mono">${esc(n.news_id)}</span>${testTag(n)} <span class="chip">${esc(n.category)}</span>
             <p class="small muted" data-style="margin:6px 0 0">Written by ${esc(n.ai_tool)} on ${esc(n.date_generated)} from prompt ${esc(n.prompt_id)}. ${esc(n.word_count)} words. Status: ${esc(n.investigation_status)}.</p></div>
             <span class="stamp fictional">Fictional. Not real news</span></div>
-          <div class="clip"><div class="wm" aria-hidden="true">FICTIONAL</div><span class="clip-label" data-style="color:var(--false)">Original AI-generated text (fiction)</span><h4>${esc(n.headline)}</h4>${String(n.original_article || '').split(/\n+/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+          <div class="clip fiction"><span class="clip-label" data-style="color:var(--false)">Original AI-generated text (fiction)</span><h4>${esc(n.headline)}</h4>${String(n.original_article || '').split(/\n+/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
           <div class="clip real"><span class="clip-label" data-style="color:var(--verified)">Corrected: verified information only</span>${String(n.corrected_article || 'Not yet written.').split(/\n+/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
           <div class="story-foot">
             <div class="chips">${String(n.misinformation_techniques || '').split(';').map((t) => t.trim()).filter(Boolean).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>
@@ -685,7 +685,7 @@
       <h3 class="about-h">How a claim moves through Jachai</h3>
       <ol class="flowline">
         <li><span class="fl-n">1</span><b>You paste a claim</b><span>A headline or one sentence. The box stops at 1,500 characters.</span></li>
-        <li><span class="fl-n">2</span><b>Netlify Function</b><span>A small server step checks the input. The API key stays here, never in the browser. It retries once on a short outage.</span></li>
+        <li><span class="fl-n">2</span><b>Serverless function</b><span>A small server step checks the input and limits each visitor. The API key stays here, never in the browser. It retries once on a short outage.</span></li>
         <li><span class="fl-n">3</span><b>Google Gemini API</b><span>gemini-3.5-flash-lite answers in a fixed JSON format: label, confidence, reasons, red flags and what to check.</span></li>
         <li><span class="fl-n">4</span><b>A human decides</b><span>The result goes to the Claims desk as Pending. A reviewer checks sources, scores the evidence out of 100 and sets the verdict.</span></li>
       </ol>
@@ -694,16 +694,17 @@
         <section class="panel c6"><h3>Tech stack</h3>
           <dl class="stack">
             <dt>Frontend</dt><dd>HTML, CSS and plain JavaScript. Charts are hand-made SVG. No framework.</dd>
-            <dt>AI</dt><dd>Google Gemini API (free tier), called from a Netlify Function in Node.js.</dd>
+            <dt>AI</dt><dd>Google Gemini API (free tier), called from a serverless function in Node.js. A RAG checker answers from a 109-chunk knowledge base.</dd>
             <dt>Data</dt><dd>Stored in the browser (localStorage), with CSV and JSON export, restore and reset.</dd>
-            <dt>Hosting</dt><dd>Netlify, deployed from GitHub. Server tests run in GitHub Actions.</dd>
+            <dt>Hosting</dt><dd>Vercel, deployed from GitHub (the first version ran on Netlify). Server tests run in GitHub Actions.</dd>
             <dt>Design</dt><dd>Light and dark themes, works on phones from 360 px wide, keyboard friendly.</dd>
           </dl>
         </section>
         <section class="panel c6"><h3>Security</h3>
           <ul class="ticks">
             <li>The Gemini key lives only in a server environment variable.</li>
-            <li>Strict Content-Security-Policy: the page runs only its own scripts.</li>
+            <li>Strict Content-Security-Policy: only the site's own scripts and styles, no inline code.</li>
+            <li>Each visitor has a per-minute and per-day limit on AI checks.</li>
             <li>Clickjacking blocked (X-Frame-Options DENY), no MIME sniffing.</li>
             <li>All text from users and from the AI is escaped before it is shown.</li>
             <li>The AI answer is checked against the expected format before display.</li>
@@ -715,7 +716,7 @@
       <div class="kpis about-stats">
         ${stat(24, 'Playwright browser tests', 'Chromium, Edge and WebKit')}
         ${stat(91, 'Postman assertions', 'across 15 API requests')}
-        ${stat(21, 'Server tests', 'with a fake Gemini, no real calls')}
+        ${stat(58, 'Server tests', 'with a fake Gemini, no real calls')}
         ${stat(17, 'Analyzer cases', 'Bangla, prompt injection, errors, limits')}
       </div>
       <p class="small muted">Also load-tested with k6 (up to 200 virtual users on a local copy) and scanned with OWASP ZAP. The missing security headers that ZAP reported were then added.</p>
