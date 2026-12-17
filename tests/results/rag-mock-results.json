@@ -90,7 +90,7 @@
     "got": "200 not-grounded",
     "api_calls": "embed",
     "top_match": "KB-H01 0.605",
-    "label": "Suspicious",
+    "label": "Not in knowledge base",
     "problems": [],
     "key_in_response": false,
     "pass": true

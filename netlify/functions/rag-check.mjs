@@ -13,6 +13,7 @@ import {
   TOP_K, MIN_SCORE, KEYWORD_MIN_SCORE, GREY_MIN, vectorSearch, keywordSearch, selectContext, SYSTEM_PROMPT, RESPONSE_SCHEMA,
   buildUserPrompt, cleanClaim, checkRagAnswer, greyZoneContext,
 } from '../rag/rag-core.mjs';
+import { json, checkRequest, clientIp, createLimiter, createCache } from '../lib/guard.mjs';
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const GEN_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -21,26 +22,13 @@ const MAX_CHARS = 1000;
 const EMBED_TIMEOUT_MS = 8000;
 const GEN_TIMEOUT_MS = 20000;
 const PER_MINUTE = Number(process.env.RAG_PER_MINUTE || 6); // per visitor IP, per running instance
+const PER_DAY = Number(process.env.RAG_PER_DAY || 60);
+const DAILY_CAP = Number(process.env.RAG_DAILY_CAP || 300); // checks per day for one running instance
 const RETRY_PAUSE_MS = 1500;
 const RETRY_BEFORE_MS = 9000; // retry only if the request is younger than this
 
 let storePromise = null;
 const loadStore = () => (storePromise ||= import('../rag/vector-store.mjs').then((m) => m.default));
-const hits = new Map();
-
-function json(status, body) {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
-}
-
-/** Best-effort per-IP limit. Serverless instances do not share memory, so this slows abuse rather than stopping it. */
-function limited(ip, now = Date.now()) {
-  const list = (hits.get(ip) || []).filter((t) => now - t < 60000);
-  list.push(now);
-  hits.set(ip, list);
-  if (hits.size > 5000) hits.clear();
-  return list.length > PER_MINUTE;
-}
-
 function geminiError(status, message, step) {
   if (status === 429) return { status: 429, code: 'RATE_LIMIT', error: `The free Gemini limit was reached during the ${step} step. Please wait about a minute and try again.` };
   if (status === 400 && /api key/i.test(message || '')) return { status: 502, code: 'KEY_INVALID', error: 'The AI service rejected the server\'s API key. The site owner needs to check it.' };
@@ -73,13 +61,12 @@ const show = (r, i, used) => ({
 
 /** Factory so tests can pass a small store and a fake fetch. */
 export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetch(...a), env = process.env } = {}) {
+  const limit = createLimiter({ perMinute: PER_MINUTE, perDay: PER_DAY, dailyCap: DAILY_CAP });
+  const cache = createCache({ ttlMs: Number(env.RAG_CACHE_MS ?? 3600000) });
   return async function handler(req) {
-    if (req.method !== 'POST') return json(405, { ok: false, code: 'METHOD', error: 'Use POST with a JSON body { "claim": "..." }.' });
-    if (!/application\/json/i.test(req.headers.get('content-type') || '')) return json(415, { ok: false, code: 'CONTENT_TYPE', error: 'Send the request as JSON (Content-Type: application/json).' });
-    const origin = req.headers.get('origin');
-    if (origin && new URL(origin).host !== new URL(req.url).host) return json(403, { ok: false, code: 'ORIGIN', error: 'Requests from other websites are not accepted.' });
-    const ip = req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local';
-    if (limited(ip)) return json(429, { ok: false, code: 'SITE_LIMIT', error: `Please slow down: at most ${PER_MINUTE} checks a minute, to share the free AI quota fairly.` });
+    // SQA BUG-26: an Origin such as "null" is refused with 403 instead of crashing the function.
+    const refused = checkRequest(req);
+    if (refused) return refused;
 
     let body;
     try { body = await req.json(); } catch { return json(400, { ok: false, code: 'BAD_JSON', error: 'The request body is not valid JSON.' }); }
@@ -91,6 +78,12 @@ export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetc
 
     const key = env.GEMINI_API_KEY;
     if (!key) return json(500, { ok: false, code: 'NO_KEY', error: 'The server has no API key configured. The site owner needs to add GEMINI_API_KEY.' });
+
+    const cached = cache.get(claim);
+    if (cached) return json(200, { ...cached, cached: true });
+    // SQA BUG-27: the limit is counted only after the input checks, so refused claims are free.
+    const limited = limit(clientIp(req));
+    if (limited) return json(429, { ok: false, ...limited });
 
     const store = await getStore();
     const t0 = Date.now();
@@ -139,16 +132,19 @@ export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetc
     // 2. Nothing relevant: answer honestly without spending a generation call
     if (!context.length) {
       timings.total_ms = Date.now() - t0;
-      return json(200, {
+      // SQA BUG-28: no verdict was made, so the label says so (it was "Suspicious" before).
+      const notFound = {
         ok: true, grounded: false, claim,
         result: {
-          label: 'Suspicious', confidence: 0, band: 'Low',
+          label: 'Not in knowledge base', confidence: null, band: 'None',
           answer: 'Jachai\'s knowledge base has no document that is close enough to this claim, so it cannot be checked against sources here. No grounded answer was generated.',
           reasons: [`The best match scored ${results[0] ? results[0].score.toFixed(2) : '0'}, below the ${minScore} needed to count as relevant${mode === 'vector' ? ', and keyword search did not point to the same document' : ''}.`],
           sources_used: [], missing_information: 'The knowledge base does not cover this topic. Check official or fact-checking sources directly.',
         },
         validation_problems: [], retrieved, ...meta, api_calls: apiCalls, timings, usage: null, analysed_at: new Date().toISOString(),
-      });
+      };
+      if (mode === 'vector') cache.set(claim, notFound);
+      return json(200, notFound);
     }
 
     // 3. Generate an answer from the retrieved chunks
@@ -186,14 +182,17 @@ export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetc
     const { result, problems } = checkRagAnswer(parsed, context.length);
     retrieved.forEach((r) => { r.cited = !!r.sid && result.sources_used.includes(r.sid); });
     const u = gen.data.usageMetadata;
-    return json(200, {
+    const answer = {
       ok: true, grounded: true, claim, result, validation_problems: problems, retrieved, ...meta,
       api_calls: apiCalls, timings, finish_reason: cand?.finishReason || '',
       usage: u ? { prompt_tokens: u.promptTokenCount, output_tokens: u.candidatesTokenCount, total_tokens: u.totalTokenCount } : null,
       analysed_at: new Date().toISOString(),
-    });
+    };
+    if (mode === 'vector') cache.set(claim, answer);
+    return json(200, answer);
   };
 }
 
 export default createHandler();
+/** Netlify routing (Vercel uses api/rag-check.js). */
 export const config = { path: '/api/rag-check' };
