@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-14T17:34:34.590Z",
+ "built_at": "2026-12-17T18:58:22.247Z",
  "documents_loaded": 89,
  "documents_kept": 89,
  "removed": [],
@@ -11,14 +11,14 @@
   "max": 139,
   "avg": 92
  },
- "total_words": 9945,
+ "total_words": 10025,
  "embedding": {
   "model": "gemini-embedding-001",
   "dims": 768,
-  "new_chunks": 109,
-  "reused": 0,
-  "api_calls": 5,
-  "seconds": 87.6
+  "new_chunks": 1,
+  "reused": 108,
+  "api_calls": 1,
+  "seconds": 0.9
  },
- "seconds": 87.6
+ "seconds": 0.9
 }

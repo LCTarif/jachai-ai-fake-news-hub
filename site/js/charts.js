@@ -22,6 +22,7 @@
   function hover(node, text) {
     node.classList.add('mark');
     node.setAttribute('tabindex', '0');
+    node.setAttribute('role', 'img'); // SQA BUG-22: a label on a shape needs a role
     node.setAttribute('aria-label', text);
     node.addEventListener('mousemove', (e) => showTip(e, text));
     node.addEventListener('mouseleave', hideTip);
@@ -64,7 +65,7 @@
       hover(shape, `${d.label}: ${d.value} (${pct}%)`);
       a += sweep;
     });
-    el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', class: 'val', style: 'font: 700 30px var(--display)' }, s, total);
+    el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', class: 'val donut-total' }, s, total);
     el('text', { x: cx, y: cy + 24, 'text-anchor': 'middle' }, s, centreLabel || 'claims');
     data.forEach((d, i) => {
       const x = narrow ? 8 + (i % 2) * (W / 2) : 276;
@@ -112,7 +113,7 @@
     el('line', { x1: gutter, x2: gutter, y1: 0, y2: H, stroke: 'var(--rule-2)' }, s);
     rows.forEach((r, i) => {
       const y = i * rowH + 9;
-      el('text', { x: gutter - 8, y: y + 15, 'text-anchor': 'end', style: 'font-weight:600' }, s, r.label);
+      el('text', { x: gutter - 8, y: y + 15, 'text-anchor': 'end', class: 'bar-label' }, s, r.label);
       let x = gutter;
       const total = r.parts.reduce((a, p) => a + p.value, 0);
       r.parts.filter((p) => p.value > 0).forEach((p) => {

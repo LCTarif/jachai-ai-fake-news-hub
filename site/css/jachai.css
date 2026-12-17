@@ -6,7 +6,7 @@
   --card: #ffffff;
   --ink: #15181d;
   --ink-2: #545b66;
-  --ink-3: #868c96;
+  --ink-3: #636a74; /* SQA BUG-11: 5.4:1 on white (was #868c96, 3.4:1) */
   --rule: #e6e7e2;
   --rule-2: #d9dbd4;
   --brand: #14532d;
@@ -250,7 +250,7 @@ details > summary { cursor: pointer; font: 600 .9rem var(--sans); min-height: 28
 .ai-list { margin: 0 0 4px 18px; padding: 0; }
 .ai-list li { margin: 3px 0; overflow-wrap: anywhere; }
 .ai-meta { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
-#ai-count.limit { color: var(--false); font-weight: 600; }
+#ai-count.limit, #rag-count.limit { color: var(--false); font-weight: 600; }
 .ai-note { background: #fff8eb; border: 1px solid #f5e0b5; color: #7c4a03; border-radius: 12px; padding: 11px 14px; font-size: .88rem; margin: 0 0 16px; }
 
 /* Toast */
@@ -284,7 +284,7 @@ section > h3 { margin-bottom: 4px; }
 .mini-stats b { color: var(--ink); }
 .about-by { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; border-left: 4px solid var(--brand-2); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 8px; }
-.foot-links a { color: var(--ink-2); font-weight: 600; text-decoration: none; font-size: .82rem; }
+.foot-links a { color: var(--ink-2); font-weight: 600; text-decoration: none; font-size: .82rem; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; } /* SQA BUG-21 */
 .foot-links a:hover { color: var(--brand-2); text-decoration: underline; }
 
 /* Analyzer: sample chips and waiting state */
@@ -307,7 +307,7 @@ section > h3 { margin-bottom: 4px; }
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #0e1311; --paper: #0e1311; --paper-2: #1a221e; --card: #151c18;
-  --ink: #e8eeea; --ink-2: #a9b4ae; --ink-3: #7d8983;
+  --ink: #e8eeea; --ink-2: #a9b4ae; --ink-3: #97a29c; /* SQA BUG-11: lighter on the dark cards */
   --rule: #25302a; --rule-2: #34413a;
   --brand: #15803d; --brand-2: #4ade80; --brand-soft: rgba(74, 222, 128, .12); --pen: #4ade80;
   --verified: #4ade80; --false: #f87171; --misleading: #fb923c; --unverifiable: #94a3b8; --pending: #fbbf24;
@@ -416,7 +416,9 @@ label.check input { width: 20px; min-height: 20px; flex: none; }
 .rag-opinion { border-left: 4px solid #d97706; }
 .rag-opinion .ai-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rag-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.rag-item { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; background: var(--card); opacity: .62; transition: box-shadow .3s; }
+.rag-item { border: 1px dashed var(--rule-2); border-radius: 12px; padding: 10px 12px; background: var(--paper-2); transition: box-shadow .3s; } /* SQA BUG-11: no opacity, so text keeps its contrast */
+.rag-item.used { border-style: solid; background: var(--card); }
+.rag-item:focus { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .rag-item.used { opacity: 1; border-color: #b7d7c2; }
 .rag-item.flash { box-shadow: 0 0 0 3px rgba(22, 101, 52, .35); }
 .rag-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -444,3 +446,15 @@ table.cmp td { vertical-align: top; }
 [data-theme="dark"] .rag-badge.cited { background: #15803d; color: #fff; }
 [data-theme="dark"] .rag-badge.off { background: #232c28; color: #cbd5e1; }
 [data-theme="dark"] .rag-flow b { color: #86efac; }
+
+/* SQA fixes, December 2026 */
+.counter { margin: 4px 0 10px; }
+.counter.limit { color: var(--false); font-weight: 600; }
+.save-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.raw.tall { max-height: 440px; }
+.file-btn { position: relative; margin: 0; display: inline-flex; align-items: center; }
+.file-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; min-height: 0; padding: 0; }
+.err.range { color: var(--false); font-size: .78rem; margin-top: 4px; }
+@media (max-width: 760px) { footer { padding-bottom: 96px; } } /* SQA BUG-20: room for a hosting badge at the bottom corner */
+.chart text.donut-total { font: 700 30px var(--display); }
+.chart text.bar-label { font-weight: 600; }
