@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to Jachai. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [2.3.0] - 2026-12-22
+
+AI security & responsible use (Week 12). See [SECURITY.md](SECURITY.md).
+
+### Security
+- The visitor IP for the rate limits now comes only from the header the hosting platform sets itself, so a fake IP header no longer resets the limit.
+- Phone numbers, email addresses and ID numbers are replaced with `[phone]`, `[email]` and `[id number]` before a claim is sent to Gemini; the answer lists what was hidden.
+- Invisible (zero-width) and punctuation-only claims are refused before any AI call.
+- The older Netlify deployments (`redesign`, `main`) received the same server protection: origin check, visitor limits, claim cleaning and masking.
+
+### Added
+- Privacy notice on the AI Claim Analyzer, the RAG Evidence Checker and the dashboard quick check.
+- Today's date in the analyzer prompt, and a rule never to claim what news outlets did or did not report.
+- `tests/week12-fixes.test.mjs` with 16 regression tests (74 server tests in total).
+- `SECURITY.md`, `CHANGELOG.md` and `LICENSE`.
+
+### Changed
+- Very recent events ("yesterday", "last night", "গতকাল" and similar) are labelled *Suspicious*.
+- Analyzer confidence is capped at 85, because the analyzer has no sources to show.
+
+### Fixed
+- Pressing Enter on a table row opened the detail panel and closed it again at once (SQA N1).
+- A search of only spaces showed "0 of 63" instead of all claims (SQA N3).
+
+## [2.2.0] - 2026-12-18
+
+### Added
+- Deployment on Vercel (`api/` entry points and `vercel.json`), a 404 page, `robots.txt` and `sitemap.xml`.
+- Per-visitor limits, a daily cap and a one-hour answer cache on both AI endpoints.
+
+### Fixed
+- All 34 bugs from the two SQA rounds of 13 and 17 December 2026, including a strict Content-Security-Policy, safe origin checks, form range checks, safe CSV export, checked backup import, keyboard and contrast fixes, and RAG page fixes.
+
+## [2.1.0] - 2026-12-15
+
+### Added
+- RAG Evidence Checker (Week 11): knowledge base of 89 documents, `gemini-embedding-001` vector search, grounded answers with checked citations, a grey zone where vector and keyword search must agree, and a clearly marked AI opinion when nothing is in the knowledge base.
+
+## [2.0.0] - 2026-12-13
+
+### Changed
+- Public redesign: light workspace with sidebar navigation, dark mode, About page, analyzer progress steps, phone layout and link preview.
+
+## [1.1.0] - 2026-12-10
+
+### Added
+- Postman collection for the Gemini API and the analyzer endpoint, `npm test` and GitHub Actions.
+
+### Fixed
+- Gemini is retried once after a 5xx or network error; a claim cut at 1,500 characters now shows a warning.
+
+## [1.0.0] - 2026-12-10
+
+### Added
+- AI Claim Analyzer (Week 10): Gemini API through a serverless function, JSON response schema, output validation and a human review step.
+
+[2.3.0]: https://github.com/LCTarif/jachai-ai-fake-news-hub/compare/0736f3d...v2.3.0
