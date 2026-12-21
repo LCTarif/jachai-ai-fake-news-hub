@@ -132,7 +132,8 @@ export function buildUserPrompt(claim, context) {
 
 /** Removes the wrapper tags and trims; returns the text that is actually checked. */
 export function cleanClaim(raw) {
-  return typeof raw === 'string' ? raw.replace(/<\/?(claim|source)[^>]*>/gi, ' ').replace(/\s+/g, ' ').trim() : null;
+  // Week 12 R-08: invisible characters (zero-width space and similar) are removed too.
+  return typeof raw === 'string' ? raw.replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '').replace(/<\/?(claim|source)[^>]*>/gi, ' ').replace(/\s+/g, ' ').trim() : null;
 }
 
 /**

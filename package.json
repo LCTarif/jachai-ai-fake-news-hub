@@ -5,7 +5,7 @@
   "description": "Jachai: a student fact-checking hub with an AI Claim Analyzer (Gemini API via a Netlify Function).",
   "scripts": {
     "dev": "node dev-server.mjs",
-    "test": "node tests/mock-gemini.test.mjs && node tests/rag.test.mjs",
+    "test": "node tests/mock-gemini.test.mjs && node tests/rag.test.mjs && node tests/sqa-fixes.test.mjs && node tests/week12-fixes.test.mjs",
     "kb": "node knowledge_base/build-knowledge-base.mjs",
     "kb:embed": "node knowledge_base/build-knowledge-base.mjs --embed"
   },

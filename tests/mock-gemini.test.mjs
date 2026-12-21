@@ -8,6 +8,8 @@
  */
 
 process.env.GEMINI_API_KEY = 'fake-key-for-mock-tests';
+// These cases test Gemini errors, not the visitor limits or the cache (tests/sqa-fixes.test.mjs does that).
+Object.assign(process.env, { ANALYZER_PER_MINUTE: '1000', ANALYZER_PER_DAY: '1000', ANALYZER_CACHE_MS: '0' });
 const { default: handler, validateResult } = await import('../netlify/functions/analyze-claim.mjs');
 
 const CLAIM = 'NASA confirmed that the Padma Bridge can be seen with the naked eye from the Moon.';
