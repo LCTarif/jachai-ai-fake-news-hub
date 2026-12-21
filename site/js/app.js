@@ -233,7 +233,7 @@
     });
     const lb = document.getElementById('latest-body');
     lb.addEventListener('click', (e) => { const r = e.target.closest('[data-open]'); if (r) openClaim(r.dataset.open); });
-    lb.addEventListener('keydown', (e) => { const r = e.target.closest('[data-open]'); if (r && e.key === 'Enter') openClaim(r.dataset.open); });
+    lb.addEventListener('keydown', (e) => { const r = e.target.closest('[data-open]'); if (r && e.key === 'Enter') { e.preventDefault(); openClaim(r.dataset.open); } });
     Charts.donut(document.getElementById('c-status'), statusRows, 'investigated');
     Charts.line(document.getElementById('c-trend'), trend, { label: 'Investigation trend' });
     Charts.stacked(document.getElementById('c-tool'), toolRows, { label: 'Claims by AI tool' });
@@ -252,9 +252,11 @@
   }
 
   /* Claims */
+  // SQA N1: row Enter handlers call preventDefault, otherwise the same key press also "clicks" the drawer's Close button.
   const claimFilter = { q: '', status: 'All', tool: 'All', category: 'All', origin: 'All' };
   function filteredClaims() {
-    const q = claimFilter.q.toLowerCase();
+    // SQA N3: spaces alone are not a search; extra spaces around words are ignored.
+    const q = claimFilter.q.trim().replace(/\s+/g, ' ').toLowerCase();
     return S.all('claims').filter((c) => (claimFilter.status === 'All' || c.status === claimFilter.status)
       && (claimFilter.tool === 'All' || c.ai_tool === claimFilter.tool)
       && (claimFilter.category === 'All' || c.category === claimFilter.category)
@@ -293,7 +295,7 @@
       document.getElementById(id).addEventListener(ev, (e) => { claimFilter[key] = e.target.value; paint(); });
     });
     document.getElementById('claims-body').addEventListener('click', (e) => { const r = e.target.closest('[data-open]'); if (r) openClaim(r.dataset.open); });
-    document.getElementById('claims-body').addEventListener('keydown', (e) => { const r = e.target.closest('[data-open]'); if (r && e.key === 'Enter') openClaim(r.dataset.open); });
+    document.getElementById('claims-body').addEventListener('keydown', (e) => { const r = e.target.closest('[data-open]'); if (r && e.key === 'Enter') { e.preventDefault(); openClaim(r.dataset.open); } });
     document.getElementById('new-claim').addEventListener('click', newClaim);
     document.getElementById('csv-claims').addEventListener('click', () => download('claims.csv', S.toCsv('claims')));
   }
@@ -485,7 +487,7 @@
     };
     const tb = view.querySelector('#src-table tbody');
     tb.addEventListener('click', (e) => { const r = e.target.closest('[data-src]'); if (r) open(r.dataset.src); });
-    tb.addEventListener('keydown', (e) => { const r = e.target.closest('[data-src]'); if (r && e.key === 'Enter') open(r.dataset.src); });
+    tb.addEventListener('keydown', (e) => { const r = e.target.closest('[data-src]'); if (r && e.key === 'Enter') { e.preventDefault(); open(r.dataset.src); } });
   }
   function newSource() {
     const checks = ['Title search', 'Author search', 'DOI resolution', 'Journal contents page', 'Publisher site'];
