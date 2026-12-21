@@ -200,7 +200,7 @@
       <div class="dash">
         <section class="panel c7 quick" aria-labelledby="h-quick">
           <div class="panel-head"><h3 id="h-quick">AI Claim Analyzer</h3><a class="linkish" href="#/analyzer">Open analyzer</a></div>
-          <p class="note">Paste a news claim. Gemini gives a first opinion with reasons. A human makes the final call.</p>
+          <p class="note">Paste a news claim. Gemini gives a first opinion with reasons. A human makes the final call. Do not type personal information: claims go to Google Gemini (free tier).</p>
           <label for="dash-claim" class="sr">Claim to check</label>
           <textarea id="dash-claim" maxlength="1500" placeholder="Example: Hot lemon water cures dengue fever in three days." aria-describedby="dash-count">${esc(dashDraft)}</textarea>
           <div class="small muted counter" id="dash-count" aria-live="polite"></div>
@@ -742,6 +742,9 @@
 
   /* AI Claim Analyzer (Week 10): calls the server function, which calls the Gemini API */
   const AI_ENDPOINT = '/api/analyze-claim';
+  // Week 12 R-07: tell visitors where their text goes; the server also hides phone numbers, emails and ID numbers.
+  const PRIVACY_NOTE = '<p class="ai-note privacy-note"><b>Privacy:</b> do not type personal information. Claims are sent to Google Gemini (free tier), where Google may use them and human reviewers may read them. Phone numbers, emails and ID numbers are hidden automatically before sending.</p>';
+  const maskedNote = (d) => (d.masked && d.masked.length ? `<p class="small muted">Hidden before sending to the AI: ${esc([...new Set(d.masked)].map((m) => `${d.masked.filter((x) => x === m).length} ${m}`).join(', '))}.</p>` : '');
   const AI_LABEL_COLOR = { Real: '#15803d', Fake: '#b91c1c', Suspicious: '#d97706' };
   const AI_SAMPLES = [
     'Bangladesh gained independence in 1971.',
@@ -769,6 +772,7 @@
       ${aiList('Red flags', r.red_flags)}
       ${aiList('What a human should check', r.evidence_to_check)}
       ${d.validation_problems && d.validation_problems.length ? `<p class="guard">Output check: ${esc(d.validation_problems.join('; '))}</p>` : ''}
+      ${maskedNote(d)}
       <dl class="facts ai-meta"><dt>Category</dt><dd>${esc(r.category)}</dd><dt>Model</dt><dd class="mono">${esc(d.model_version)}</dd>
         <dt>Response time</dt><dd>${(d.latency_ms / 1000).toFixed(2)} s${d.attempts > 1 ? ` (answered on try ${d.attempts}; first try: ${esc((d.retried_after || []).join(', '))})` : ''}</dd>${d.usage ? `<dt>Tokens</dt><dd>${d.usage.prompt_tokens} in, ${d.usage.output_tokens} out</dd>` : ''}</dl>
       <div data-style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ai-save">Send to Claims desk as Pending</button></div>
@@ -779,6 +783,7 @@
       <div class="head"><div><div class="kicker">AI desk &middot; Gemini API</div><h2>AI Claim Analyzer</h2>
       <p class="lede">Paste a news claim or headline. Gemini gives a first-pass label (Real, Fake or Suspicious) with its reasons and what to check. A human reviewer still makes the final call.</p></div></div>
       <p class="ai-note"><b>AI suggestion, not a verdict.</b> The confidence number is the model's own estimate, not the chance that the claim is true. The model cannot browse the web and may be out of date.</p>
+      ${PRIVACY_NOTE}
       <form id="ai-form" class="panel" novalidate>
         <label for="ai-claim">Claim or headline</label>
         <textarea id="ai-claim" maxlength="1500" placeholder="Example: The government announced free Wi-Fi for every village by next month." aria-describedby="ai-count"></textarea>
@@ -826,13 +831,15 @@
           out.innerHTML = `<p class="guard" role="alert">${esc(d.error || 'Something went wrong.')}${d.code ? ` <span class="mono small">[${esc(d.code)}]</span>` : ''}</p>`;
           return;
         }
-        out.innerHTML = aiResultCard(d, claim);
-        aiHistory.unshift({ time: new Date().toLocaleTimeString('en-GB'), claim: claim.length > 90 ? `${claim.slice(0, 90)}...` : claim, label: d.result.label, conf: d.result.confidence });
+        // Week 12 R-07: show and save the text the server actually sent to the AI (personal data hidden).
+        const sentClaim = typeof d.claim === 'string' && d.claim ? d.claim : claim;
+        out.innerHTML = aiResultCard(d, sentClaim);
+        aiHistory.unshift({ time: new Date().toLocaleTimeString('en-GB'), claim: sentClaim.length > 90 ? `${sentClaim.slice(0, 90)}...` : sentClaim, label: d.result.label, conf: d.result.confidence });
         paintHistory();
         document.getElementById('ai-save').addEventListener('click', (ev) => {
           const r = d.result;
           const row = S.addClaim({
-            original_claim: claim, submitted_by: 'AI Claim Analyzer', origin: 'AI analyzer (Gemini API)', ai_tool: 'Gemini', category: r.category, prompt_id: '',
+            original_claim: sentClaim, submitted_by: 'AI Claim Analyzer', origin: 'AI analyzer (Gemini API)', ai_tool: 'Gemini', category: r.category, prompt_id: '',
             evidence_summary: `AI first pass (${d.model_version}): ${r.label}, confidence ${r.confidence}/100. ${r.summary}`,
             explanation: r.evidence_to_check.length ? `To check: ${r.evidence_to_check.join('; ')}` : '',
           });
@@ -926,6 +933,7 @@
       ${r.reasons.length ? `<h4 class="ai-h">${d.grounded ? 'Reasons from the sources' : 'Why no answer was given'}</h4><ul class="ai-list">${r.reasons.map((x) => `<li>${citeHtml(x)}</li>`).join('')}</ul>` : ''}
       ${r.missing_information ? `<h4 class="ai-h">What the knowledge base does not cover</h4><p class="small" data-style="margin:0">${esc(r.missing_information)}</p>` : ''}
       ${d.validation_problems && d.validation_problems.length ? `<p class="guard">Source check: ${esc(d.validation_problems.join('; '))}</p>` : ''}
+      ${maskedNote(d)}
       <dl class="facts ai-meta"><dt>Sources cited</dt><dd>${r.sources_used.length ? r.sources_used.map((s) => `<button type="button" class="cite" data-cite="${esc(s)}">${esc(s)}</button>`).join(' ') : 'None'}</dd>
         <dt>Retrieval</dt><dd>${d.mode === 'vector' ? `Vector search, <span class="mono">${esc(d.embed_model)}</span>` : 'Keyword search (fallback)'}</dd>
         <dt>Answer model</dt><dd class="mono">${d.grounded ? esc(d.gen_model) : 'not called'}</dd>
@@ -973,6 +981,7 @@
       <div class="head"><div><div class="kicker">AI desk &middot; RAG</div><h2>RAG Evidence Checker</h2>
       <p class="lede">Retrieval-Augmented Generation: the claim is matched against Jachai's own knowledge base first, and Gemini may answer only from the documents it is given. Every source it uses is shown below, with a link.</p></div></div>
       <p class="ai-note"><b>Grounded, but still a suggestion.</b> The answer is only as good as the knowledge base. If no document is close enough, the checker says so and shows the normal AI's opinion separately, clearly marked as having no source. A human reviewer still makes the final call.</p>
+      ${PRIVACY_NOTE}
       <ol class="rag-flow" aria-label="How the RAG checker works"><li><b>1. Embed</b>The claim becomes a 768-number vector.</li><li><b>2. Retrieve</b>The closest chunks in the knowledge base are found.</li><li><b>3. Generate</b>Gemini answers only from those chunks.</li><li><b>4. Verify</b>Every citation is checked against what was retrieved.</li></ol>
       <form id="rag-form" class="panel" novalidate>
         <label for="rag-claim">Claim or headline</label>

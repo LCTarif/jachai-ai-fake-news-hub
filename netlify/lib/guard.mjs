@@ -34,11 +34,39 @@ export function sameSite(req) {
   }
 }
 
-/** Visitor IP: Netlify, then Vercel / proxies, then the dev server. */
-export function clientIp(req) {
+/**
+ * Visitor IP, taken only from the header that the current platform sets itself (Week 12 risk R-02).
+ * Before, the Netlify header was read first on every platform, so on Vercel a visitor could send a
+ * made-up x-nf-client-connection-ip and get a fresh limit. Vercel overwrites x-forwarded-for and its
+ * own x-vercel-forwarded-for / x-real-ip; Netlify sets x-nf-client-connection-ip.
+ */
+export function clientIp(req, env = process.env) {
   const h = (n) => req.headers.get(n);
-  return h('x-nf-client-connection-ip') || h('x-real-ip') || h('x-vercel-forwarded-for')?.split(',')[0].trim()
-    || h('x-forwarded-for')?.split(',')[0].trim() || 'local';
+  const first = (v) => v?.split(',')[0].trim();
+  if (env.VERCEL) return first(h('x-vercel-forwarded-for')) || h('x-real-ip') || first(h('x-forwarded-for')) || 'unknown';
+  if (h('x-nf-client-connection-ip')) return h('x-nf-client-connection-ip');
+  return first(h('x-forwarded-for')) || 'local';
+}
+
+/** Invisible characters that make a claim look longer than it is (Week 12 risk R-08, SQA N2). */
+const INVISIBLE = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+/** Removes invisible characters; the caller then checks hasText(). */
+export const stripInvisible = (s) => String(s).replace(INVISIBLE, '');
+/** True when the text has at least one letter or digit (in any script, Bangla included). */
+export const hasText = (s) => /[\p{L}\p{N}]/u.test(s);
+
+/**
+ * Hides obvious personal data before a claim is sent to Gemini (Week 12 risk R-07).
+ * The free Gemini tier may use and human-review what is sent, so phone numbers, email
+ * addresses and long ID numbers are replaced. Returns the new text and what was hidden.
+ */
+export function maskPersonal(text) {
+  const found = [];
+  const swap = (re, label) => { text = text.replace(re, () => { found.push(label); return `[${label}]`; }); };
+  swap(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, 'email');
+  swap(/(?<![\d])(\+?88[\s-]?)?0?1[3-9]\d{2}[\s-]?\d{6}(?![\d])/g, 'phone');
+  swap(/(?<![\d])(\d[\s-]?){9}\d((?:[\s-]?\d){3}((?:[\s-]?\d){4})?)?(?![\d])/g, 'id number');
+  return { text, masked: found };
 }
 
 /** Common checks for both endpoints. Returns a Response to send, or null when the request may continue. */

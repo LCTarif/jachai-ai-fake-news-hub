@@ -9,7 +9,7 @@
  * returning a Response). dev-server.mjs runs the same handler locally.
  */
 
-import { json, checkRequest, clientIp, createLimiter, createCache } from '../lib/guard.mjs';
+import { json, checkRequest, clientIp, createLimiter, createCache, stripInvisible, hasText, maskPersonal } from '../lib/guard.mjs';
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
@@ -29,7 +29,9 @@ Classify it with exactly one label:
 - Fake: reliable evidence clearly contradicts it, or it is a known hoax.
 - Suspicious: evidence is missing, mixed, out of date, or the wording is vague, exaggerated or unverifiable. When unsure, choose Suspicious.
 Rules:
-- Your knowledge has a cutoff and you cannot browse. Recent events (last 12 months) should usually be Suspicious unless they are widely known.
+- Your knowledge has a cutoff and you cannot browse or read the news. Recent events (last 12 months) should usually be Suspicious unless they are widely known.
+- Never say that news outlets, agencies or officials did or did not report something: you cannot check that. Say instead what a human should look up.
+- Words such as yesterday, today, last night or this week mean a very recent event: use Suspicious.
 - confidence is your own 0-100 estimate of how sure you are about the label. It is not a probability that the claim is true.
 - Never invent URLs, article titles, quotes or statistics. In evidence_to_check, name kinds of sources (for example "Bangladesh Bureau of Statistics release") rather than links.
 - Write in plain English, short sentences. If the claim is in Bangla or Banglish, still answer in English.`;
@@ -58,8 +60,16 @@ const limit = createLimiter({
 });
 const cache = createCache({ ttlMs: Number(process.env.ANALYZER_CACHE_MS ?? 3600000) });
 
-/** Removes the prompt's own tags so a claim cannot close or fake them (SQA BUG-02). */
-export const cleanClaim = (raw) => raw.replace(/<\/?claim[^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
+/** Removes the prompt's own tags so a claim cannot close or fake them (SQA BUG-02), and invisible characters (Week 12 R-08). */
+export const cleanClaim = (raw) => stripInvisible(raw).replace(/<\/?claim[^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
+
+/** Today's date for the prompt, so the model does not treat this year as the future (Week 12 R-05). */
+export const systemPrompt = (now = new Date()) => `${SYSTEM_PROMPT}\nToday's date is ${now.toISOString().slice(0, 10)}.`;
+
+/** Words that mark a very recent event, which the model cannot know about (Week 12 R-04). */
+export const RECENT = /\b(yesterday|today|tonight|last night|this (morning|afternoon|evening|week)|just now|hours? ago|minutes? ago)\b|গতকাল|গত রাতে|আজ(?:কে)?(?=[\s।,.!?]|$)/i;
+/** Highest confidence the analyzer may show: it has no sources, so it is never "certain" (Week 12 R-06). */
+export const MAX_CONFIDENCE = 85;
 
 /** Turns a Gemini error status into a safe message for the user (never echoes the key). */
 function mapGeminiError(status, apiMessage) {
@@ -73,7 +83,7 @@ function mapGeminiError(status, apiMessage) {
 }
 
 /** Checks the model's JSON against the contract and cleans it. Returns { result, problems }. */
-export function validateResult(raw) {
+export function validateResult(raw, claim = '') {
   const problems = [];
   const r = raw && typeof raw === 'object' ? raw : {};
   if (!LABELS.includes(r.label)) problems.push(`label "${r.label}" is not Real, Fake or Suspicious`);
@@ -98,6 +108,14 @@ export function validateResult(raw) {
     evidence_to_check: evidence.map((e) => e.replace(urlLike, '[link removed]')),
     category: CATEGORIES.includes(r.category) ? r.category : 'Current Affairs & General Knowledge',
   };
+  // Week 12 R-04: a very recent event cannot be settled from the model's memory.
+  if (RECENT.test(claim) && result.label !== 'Suspicious') {
+    problems.push(`very recent event: the AI said ${result.label}, changed to Suspicious because it cannot read the news`);
+    result.label = 'Suspicious';
+    result.confidence = Math.min(result.confidence, 60);
+  }
+  if (result.confidence > MAX_CONFIDENCE) result.confidence = MAX_CONFIDENCE;
+  result.band = result.confidence >= 80 ? 'High' : result.confidence >= 50 ? 'Medium' : 'Low';
   return { result, problems };
 }
 
@@ -112,7 +130,11 @@ export default async function handler(req) {
   // SQA BUG-24: a claim that is present but not text gets its own error.
   if (body?.claim !== undefined && body?.claim !== null && typeof body.claim !== 'string') return json(400, { ok: false, code: 'BAD_TYPE', error: 'claim must be text.' });
   // SQA BUG-02: tags are removed before the empty / short / long checks.
-  const claim = cleanClaim(typeof body?.claim === 'string' ? body.claim : '');
+  const cleaned = cleanClaim(typeof body?.claim === 'string' ? body.claim : '');
+  // Week 12 R-08: invisible or punctuation-only text is treated as empty and never reaches Gemini.
+  if (!cleaned || !hasText(cleaned)) return json(400, { ok: false, code: 'EMPTY', error: 'Please enter a claim or headline first.' });
+  // Week 12 R-07: phone numbers, emails and ID numbers are hidden before anything is sent to Gemini.
+  const { text: claim, masked } = maskPersonal(cleaned);
   if (!claim) return json(400, { ok: false, code: 'EMPTY', error: 'Please enter a claim or headline first.' });
   if (claim.length < 8) return json(400, { ok: false, code: 'TOO_SHORT', error: 'The claim is too short to analyse. Write at least a short sentence.' });
   if (claim.length > MAX_CHARS) return json(413, { ok: false, code: 'TOO_LONG', error: `The claim is ${claim.length} characters. The limit is ${MAX_CHARS}. Paste only the main claim.` });
@@ -126,7 +148,7 @@ export default async function handler(req) {
   if (limited) return json(429, { ok: false, ...limited });
 
   const payload = {
-    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    systemInstruction: { parts: [{ text: systemPrompt() }] },
     contents: [{ role: 'user', parts: [{ text: `<claim>${claim}</claim>` }] }],
     generationConfig: { temperature: 0.2, maxOutputTokens: 800, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
   };
@@ -194,11 +216,13 @@ export default async function handler(req) {
     return json(502, { ok: false, code: 'BAD_AI_JSON', error: 'The AI answer was not valid JSON, so it was not shown.', finish_reason: cand?.finishReason, latency_ms: latencyMs });
   }
 
-  const { result, problems } = validateResult(parsed);
+  const { result, problems } = validateResult(parsed, claim);
   const answer = {
     ok: true,
+    claim,
     result,
     validation_problems: problems,
+    masked,
     model: MODEL,
     model_version: data.modelVersion || MODEL,
     finish_reason: cand?.finishReason || '',

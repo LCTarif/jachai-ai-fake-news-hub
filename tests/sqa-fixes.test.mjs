@@ -74,7 +74,8 @@ await check('F01e', 'Limiter: per-day and site-wide daily cap', () => {
   const b = [l('b', 4), l('c', 5)].map((x) => x?.code || 'ok');
   return { pass: a.join() === 'ok,ok,ok,DAILY_LIMIT' && b.join() === 'ok,SITE_DAILY_CAP', note: `${a} | ${b}` };
 });
-await check('F01f', 'clientIp reads Vercel and Netlify headers', () => clientIp(post('/x', {}, { 'x-vercel-forwarded-for': '198.51.100.2' })) === '198.51.100.2' && clientIp(post('/x', {}, { 'x-nf-client-connection-ip': '198.51.100.3' })) === '198.51.100.3');
+// Week 12: the Vercel header is read only when running on Vercel (VERCEL is set), see tests/week12-fixes.test.mjs
+await check('F01f', 'clientIp reads Vercel and Netlify headers', () => clientIp(post('/x', {}, { 'x-vercel-forwarded-for': '198.51.100.2' }), { VERCEL: '1' }) === '198.51.100.2' && clientIp(post('/x', {}, { 'x-nf-client-connection-ip': '198.51.100.3' }), {}) === '198.51.100.3');
 
 console.log(`\n${results.filter((r) => r.pass).length}/${results.length} passed`);
 if (results.some((r) => !r.pass)) process.exit(1);

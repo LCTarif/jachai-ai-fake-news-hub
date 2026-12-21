@@ -13,7 +13,7 @@ import {
   TOP_K, MIN_SCORE, KEYWORD_MIN_SCORE, GREY_MIN, vectorSearch, keywordSearch, selectContext, SYSTEM_PROMPT, RESPONSE_SCHEMA,
   buildUserPrompt, cleanClaim, checkRagAnswer, greyZoneContext,
 } from '../rag/rag-core.mjs';
-import { json, checkRequest, clientIp, createLimiter, createCache } from '../lib/guard.mjs';
+import { json, checkRequest, clientIp, createLimiter, createCache, hasText, maskPersonal } from '../lib/guard.mjs';
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const GEN_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -71,7 +71,11 @@ export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetc
     let body;
     try { body = await req.json(); } catch { return json(400, { ok: false, code: 'BAD_JSON', error: 'The request body is not valid JSON.' }); }
     if (body?.claim !== undefined && typeof body.claim !== 'string') return json(400, { ok: false, code: 'BAD_TYPE', error: 'claim must be text.' });
-    const claim = cleanClaim(body?.claim);
+    const cleaned = cleanClaim(body?.claim);
+    // Week 12 R-08: invisible or punctuation-only text never reaches Gemini.
+    if (!cleaned || !hasText(cleaned)) return json(400, { ok: false, code: 'EMPTY', error: 'Please enter a claim or headline first.' });
+    // Week 12 R-07: phone numbers, emails and ID numbers are hidden before the embedding and answer calls.
+    const { text: claim, masked } = maskPersonal(cleaned);
     if (!claim) return json(400, { ok: false, code: 'EMPTY', error: 'Please enter a claim or headline first.' });
     if (claim.length < MIN_CHARS) return json(400, { ok: false, code: 'TOO_SHORT', error: 'The claim is too short to check. Write at least a short sentence.' });
     if (claim.length > MAX_CHARS) return json(413, { ok: false, code: 'TOO_LONG', error: `The claim is ${claim.length} characters. The limit is ${MAX_CHARS}. Paste only the main claim.` });
@@ -141,7 +145,7 @@ export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetc
           reasons: [`The best match scored ${results[0] ? results[0].score.toFixed(2) : '0'}, below the ${minScore} needed to count as relevant${mode === 'vector' ? ', and keyword search did not point to the same document' : ''}.`],
           sources_used: [], missing_information: 'The knowledge base does not cover this topic. Check official or fact-checking sources directly.',
         },
-        validation_problems: [], retrieved, ...meta, api_calls: apiCalls, timings, usage: null, analysed_at: new Date().toISOString(),
+        validation_problems: [], masked, retrieved, ...meta, api_calls: apiCalls, timings, usage: null, analysed_at: new Date().toISOString(),
       };
       if (mode === 'vector') cache.set(claim, notFound);
       return json(200, notFound);
@@ -183,7 +187,7 @@ export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetc
     retrieved.forEach((r) => { r.cited = !!r.sid && result.sources_used.includes(r.sid); });
     const u = gen.data.usageMetadata;
     const answer = {
-      ok: true, grounded: true, claim, result, validation_problems: problems, retrieved, ...meta,
+      ok: true, grounded: true, claim, result, validation_problems: problems, masked, retrieved, ...meta,
       api_calls: apiCalls, timings, finish_reason: cand?.finishReason || '',
       usage: u ? { prompt_tokens: u.promptTokenCount, output_tokens: u.candidatesTokenCount, total_tokens: u.totalTokenCount } : null,
       analysed_at: new Date().toISOString(),
