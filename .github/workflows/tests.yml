@@ -7,7 +7,7 @@ on:
 
 jobs:
   mock-gemini:
-    name: Server tests (simulated Gemini, no API key)
+    name: Server and ML tests (simulated Gemini, no API key)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

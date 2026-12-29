@@ -463,3 +463,62 @@ table.cmp td { vertical-align: top; }
 .notfound h1 { font-size: 1.8rem; margin: 6px 0 8px; }
 .notfound .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; margin-bottom: 28px; }
 [data-theme="dark"] .rag-sid { color: #0b1f12; } /* SQA BUG-11: dark text on the light green tag */
+
+/* Week 13: ML Check */
+.ml-tabs { display: flex; gap: 4px; margin: 0 0 18px; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.ml-tabs a { padding: 11px 14px; min-height: 44px; color: var(--ink-2); font: 600 .9rem var(--sans); text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; }
+.ml-tabs a:hover { color: var(--ink); }
+.ml-tabs a[aria-current="page"] { color: var(--brand-2); border-bottom-color: var(--brand-2); }
+.ml-tabs a:focus-visible { outline-offset: -3px; }
+.ml-text { min-height: 150px; }
+.ml-gap, #ml-out { margin-top: 16px; scroll-margin-top: 70px; }
+.ml-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ml-col { display: grid; gap: 16px; min-width: 0; }
+.ml-col .panel:focus { outline: none; }
+.ml-col .panel:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+.ml-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ml-count { font: 700 .76rem var(--sans); background: var(--paper-2); border: 1px solid var(--rule); border-radius: 999px; padding: 2px 9px; }
+.ml-tag { display: inline-block; font: 700 .76rem/1 var(--sans); color: #fff; background: var(--c); border-radius: 6px; padding: 6px 10px; }
+.ml-scale { position: relative; display: flex; height: 12px; border-radius: 99px; margin: 14px 0 6px; }
+.ml-scale i { display: block; height: 100%; }
+.ml-scale .r { background: #86c79c; border-radius: 99px 0 0 99px; }
+.ml-scale .u { background: #d5dbe3; }
+.ml-scale .f { background: #eba3a3; border-radius: 0 99px 99px 0; }
+.ml-scale b { position: absolute; top: -5px; width: 6px; height: 22px; margin-left: -3px; border-radius: 4px; background: var(--ink); border: 1px solid var(--card); }
+.ml-scale-text { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.ml-words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ml-words ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.ml-words li { font-size: .88rem; padding: 3px 0; overflow-wrap: anywhere; }
+.ml-push { display: block; height: 5px; border-radius: 99px; background: var(--paper-2); margin-top: 3px; overflow: hidden; }
+.ml-push b { display: block; height: 100%; border-radius: 99px; }
+.ml-warn { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ml-warn li { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; font-size: .88rem; padding: 9px 12px; border-radius: 10px; background: var(--paper-2); border: 1px solid var(--rule); overflow-wrap: anywhere; }
+.ml-warn b { font-size: .78rem; padding-top: 2px; }
+.ml-warn .high { background: #fef4f4; border-color: #f3cccc; } .ml-warn .high b { color: #991b1b; }
+.ml-warn .medium { background: #fff8eb; border-color: #f5e0b5; } .ml-warn .medium b { color: #7c4a03; }
+.ml-two { margin-bottom: 10px; } .ml-two th { background: none; border: 0; padding: 4px 10px 4px 0; width: 100px; color: var(--ink-2); } .ml-two td { border: 0; padding: 4px 0; }
+.ml-ev { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: var(--paper-2); }
+.ml-ev p { margin: 8px 0 6px; }
+.ml-links { list-style: none; margin: 0 0 6px; padding: 0; }
+.ml-links li { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: .88rem; }
+.ml-links li > div { min-width: 0; overflow-wrap: anywhere; } .ml-links span { display: block; color: var(--ink-2); }
+.ml-form { display: grid; gap: 12px; margin-top: 12px; }
+.ml-form .guard { margin: 0; }
+.ml-choice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 8px 12px 12px; }
+.ml-choice label { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; cursor: pointer; color: var(--ink); }
+.ml-choice input { width: 18px; min-height: 18px; flex: none; accent-color: var(--brand-2); }
+.ml-choice label:has(:checked) { border-color: var(--brand-2); background: var(--brand-soft); }
+.ml-choice small { font-weight: 400; color: var(--ink-2); }
+.ml-pick { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin: 12px 0 10px; }
+.ml-perf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.ml-fit tbody th { background: none; color: var(--ink-2); border-bottom-color: var(--rule); }
+.ml-fit tr:last-child th { border-bottom: 0; }
+.ml-matrix td { font: 700 1.05rem var(--display); color: var(--ink); }
+.ml-matrix td.ok { background: rgba(21, 128, 61, calc(.06 + .3 * var(--a))); }
+.ml-matrix td.no { background: rgba(185, 28, 28, calc(.04 + .3 * var(--a))); }
+[data-theme="dark"] .ml-warn .high { background: rgba(248, 113, 113, .1); border-color: #5b2a2a; } [data-theme="dark"] .ml-warn .high b { color: #fca5a5; }
+[data-theme="dark"] .ml-warn .medium { background: rgba(251, 191, 36, .09); border-color: #5c4614; } [data-theme="dark"] .ml-warn .medium b { color: #fcd34d; }
+[data-theme="dark"] .ml-scale .r { background: #2f7a49; } [data-theme="dark"] .ml-scale .u { background: #3b4650; } [data-theme="dark"] .ml-scale .f { background: #9b3a3a; }
+[data-theme="dark"] .ml-matrix td.ok { background: rgba(74, 222, 128, calc(.06 + .25 * var(--a))); } [data-theme="dark"] .ml-matrix td.no { background: rgba(248, 113, 113, calc(.05 + .25 * var(--a))); }
+@media (max-width: 1100px) { .ml-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .ml-fit th, .ml-fit td { padding: 9px 6px; white-space: normal; overflow-wrap: anywhere; } .ml-fit td.num { white-space: nowrap; overflow-wrap: normal; } .ml-fit th { font-size: .72rem; } .ml-perf, .ml-pick { grid-template-columns: minmax(0, 1fr); } .ml-warn li { grid-template-columns: minmax(0, 1fr); gap: 2px; } .ml-tabs a { padding: 11px 9px; font-size: .86rem; } }

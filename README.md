@@ -16,7 +16,7 @@
 <br><br>
 
 <a href="https://jachai-fact-check.vercel.app/"><img src="https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white" alt="Vercel"></a>
-<img src="https://img.shields.io/badge/server_tests-74_passing-15803d" alt="74 server tests passing">
+<img src="https://img.shields.io/badge/tests-107_passing-15803d" alt="107 automated tests passing">
 <img src="https://img.shields.io/badge/OWASP_LLM_Top_10-assessed-b91c1c" alt="Assessed against the OWASP LLM Top 10">
 <a href="https://github.com/LCTarif/jachai-ai-fake-news-hub/actions/workflows/tests.yml"><img src="https://github.com/LCTarif/jachai-ai-fake-news-hub/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/Gemini_API-free_tier-4285F4?logo=googlegemini&logoColor=white" alt="Gemini API">
@@ -64,6 +64,34 @@ In Bangladesh, a lot of news reaches people as Facebook posts, YouTube clips and
   <img src="docs/screenshots/new-analyzer.png" alt="AI Claim Analyzer: a false claim about the Padma Bridge labelled Fake 99/100 with reasons, red flags and sources to check" width="88%">
   <br><sub>The analyzer on the live site: claim in, label + reasons + red flags + what a human should check out.</sub>
 </div>
+
+---
+
+## New in Week 13: ML Check
+
+Two trained models, one for English and one for Bangla, read the **writing style** of a news text and answer **Real**, **Fake** or **Uncertain**. They run in the visitor's browser, so this check needs no API key and sends nothing to a server.
+
+| Part | What it does |
+|---|---|
+| Model answer | Label, score, and the words that moved the score most |
+| Risk warnings | Short or cut text, unknown words, Banglish, old years, "today" or "breaking", clickbait, satire, political names, and disagreement with the AI |
+| Evidence | A separate panel with the RAG sources and links from a person. It never changes the ML score |
+| Human review | A person confirms or corrects the label with a name and a note |
+| History | Kept in this browser, with CSV and JSON export and a flag for repeated texts |
+| Performance | Test results, confusion matrices, common errors, and agreement with people |
+
+**How good is it?** On locked test data that was not used for training:
+
+| Test | Right |
+|---|---|
+| Bangla news of 2025, full articles | 90.8% |
+| Bangla news of 2025, headline only | 66.4% |
+| Short English political claims (LIAR) | 49.4%, no better than a coin toss |
+
+> [!WARNING]
+> The model learned writing style and sources, not truth. It **never sets a verdict**. A claim from this page starts as *Pending*, and `store.js` refuses a verdict without a method, evidence, a source and a reviewer name.
+
+The models are Logistic Regression on TF-IDF words and word pairs, trained with scikit-learn. `tests/ml-parity.test.mjs` checks that the JavaScript gives the same answers as Python.
 
 ---
 
@@ -151,7 +179,7 @@ Please paste only public news. The free Gemini tier may use inputs to improve Go
 
 ## What is inside the hub
 
-Jachai was built step by step during the YSSE internship. The RAG Evidence Checker (Week 11) is the newest page.
+Jachai was built step by step during the YSSE internship. The ML Check (Week 13) is the newest page.
 
 | Page | What it does |
 |---|---|
@@ -159,6 +187,7 @@ Jachai was built step by step during the YSSE internship. The RAG Evidence Check
 | **Claims** | One claim per file: the exact statement, how it was checked, the evidence, the verdict. Search, filter, CSV export |
 | **AI Analyzer** | Gemini API claim analysis with JSON output, a progress view, error handling and a human-review step |
 | **RAG Checker** | Retrieval-Augmented Generation: the claim is matched against a knowledge base of 89 documents (109 chunks), and Gemini answers only from the retrieved sources, with clickable [S#] citations, similarity scores and links. Optional side-by-side with the normal analyzer |
+| **ML Check** | Two trained models (English and Bangla) judge the writing style in the browser, with risk warnings, evidence, human review, history and test results |
 | **Sources** | Does the publication exist, and does it really say what the AI claims? |
 | **Fake News** | Five AI-written fictional stories, broken into claims and checked, next to a version with only what could be verified |
 | **Bias & Comparison** | The same question sent to several AI tools, six bias flags per answer, and a balanced answer from cited research |
@@ -327,6 +356,8 @@ flowchart LR
 | RAG endpoint with a simulated Gemini and a small test vector store | `tests/rag.test.mjs` (part of `npm test`) | **24 / 24 passed** |
 | SQA fixes: origin checks, visitor limits, cache, refused inputs | `tests/sqa-fixes.test.mjs` (part of `npm test`) | **13 / 13 passed** |
 | Week 12 security fixes: IP header, recent events, confidence cap, masking, invisible input | `tests/week12-fixes.test.mjs` (part of `npm test`) | **16 / 16 passed** |
+| ML Check: JavaScript against the Python model | `tests/ml-parity.test.mjs` (part of `npm test`) | **275 / 275 texts agree** |
+| ML Check: no automatic verdict, old data safe, warnings, history, export | `tests/ml-check.test.mjs` (part of `npm test`) | **32 / 32 passed** |
 | AI security assessment on the live site (privacy, prompt injection, unsafe output, API, data, human review) | Playwright + Node scripts, real free Gemini | 38 tests; 4 High risks found and fixed, see [SECURITY.md](SECURITY.md) |
 | Retrieval on the real knowledge base (21 queries, 4 with nothing relevant) | `tests/retrieval-eval.mjs` | right document first for 17 / 17; all 4 irrelevant queries stopped at the 0.65 threshold |
 | RAG end to end with the real free Gemini API | `tests/live-rag-tests.mjs` | see `tests/results/live-rag-results.json` |
@@ -336,7 +367,7 @@ flowchart LR
 | Repeat answers (same claim 3 times) | Live API | Same label 6 / 6 times; confidence moved 95–99 |
 
 ```bash
-npm test     # 74 tests, no API key and no network needed
+npm test     # 107 tests, no API key and no network needed
 ```
 
 The Postman collection is in [`postman/`](postman/). Import it, select the environment and put your own key in `GEMINI_API_KEY` in your private workspace.
@@ -357,6 +388,7 @@ The Postman collection is in [`postman/`](postman/). Import it, select the envir
 | Front end | HTML, CSS, vanilla JavaScript (no framework, no build step), hand-written SVG charts, light + dark theme |
 | AI | Gemini API `generateContent` (REST), model `gemini-3.5-flash-lite`, JSON response schema, temperature 0.2 (0.1 for RAG) |
 | RAG | Gemini `gemini-embedding-001` (768 dimensions), flat in-memory vector store, BM25 keyword fallback, no framework |
+| ML | Logistic Regression on TF-IDF, trained in Python with scikit-learn, exported to JSON (3.5 MB) and run in plain JavaScript |
 | Server | Serverless functions (Node.js, ES modules, no npm packages): `api/` on Vercel, `netlify/functions/` on Netlify, same handlers |
 | Hosting | **Vercel** from the `vercel` branch → [jachai-fact-check.vercel.app](https://jachai-fact-check.vercel.app/) (latest). Earlier versions stay on Netlify: `redesign` → [jachai-fact-check.netlify.app](https://jachai-fact-check.netlify.app/) (Week 11), `main` → [jachai-ai-analyzer.netlify.app](https://jachai-ai-analyzer.netlify.app/) (Week 10); both received the server security fixes |
 | Security | Server-side key, strict CSP and security headers (`vercel.json`, `site/_headers`), origin check, visitor limits, input and output validation, personal-data masking |
@@ -403,6 +435,10 @@ jachai-ai-fake-news-hub/
 │   ├── css/jachai.css
 │   ├── js/app.js                  all pages, incl. renderAnalyzer() and renderAbout()
 │   ├── js/theme.js                applies the saved dark mode before the page paints
+│   ├── js/ml-engine.js            the trained models in plain JavaScript, and the warning rules
+│   ├── js/ml-store.js             history of ML checks, with its own storage key
+│   ├── js/ml-check.js             the ML Check page
+│   ├── ml/                        english.json, bangla.json (models) and metrics.json (test results)
 │   ├── js/store.js · data.js · charts.js
 │   └── assets/                    logo, diagrams and the link preview image
 ├── api/                           Vercel entry points (re-use the handlers below)
@@ -423,6 +459,8 @@ jachai-ai-fake-news-hub/
 │   ├── rag.test.mjs               24 RAG tests with a simulated Gemini
 │   ├── sqa-fixes.test.mjs         13 tests for the server-side SQA fixes
 │   ├── week12-fixes.test.mjs      16 tests for the Week 12 security fixes
+│   ├── ml-parity.test.mjs         275 texts: JavaScript against the Python model
+│   ├── ml-check.test.mjs          32 tests for the ML Check
 │   ├── retrieval-eval.mjs         retrieval quality on the real knowledge base
 │   └── live-rag-tests.mjs         end-to-end tests with the real free API
 ├── postman/                       collection (15 requests, 91 tests) + env template
@@ -445,6 +483,7 @@ jachai-ai-fake-news-hub/
 - **Prototype storage:** the Claims desk saves data in the visitor's own browser.
 - **RAG knows only its knowledge base:** 89 documents. A claim outside it gets "Not in knowledge base" and a separate AI opinion clearly marked as having no source.
 - **Limits live in memory:** each serverless instance keeps its own per-visitor counter, so the limits slow abuse a lot but are not a hard guarantee.
+- **The ML Check reads style only.** It cannot check facts, dates or images, it is weak on short English claims, and political names move its score.
 - **Confidence is capped at 85** on the analyzer, because it has no sources to show. Only the RAG checker, which cites documents, shows evidence strength above that.
 
 ## Roadmap
@@ -477,6 +516,7 @@ Jachai grew one assignment at a time during the **YSSE internship, AI Integratio
 | Assignment 11 | **RAG Evidence Checker**: knowledge base, Gemini embeddings, vector search, grounded answers with checked citations ([Week 11 version](https://jachai-fact-check.netlify.app/#/rag)) |
 | **December 2026** | **Two SQA rounds** on the public site: 34 bugs found and all fixed, then moved to **Vercel** ([live](https://jachai-fact-check.vercel.app/)) |
 | Assignment 12 | **AI security & responsible use**: OWASP-based risk assessment with 38 live tests; the 4 High risks fixed and retested ([details](SECURITY.md)) |
+| Assignment 13 | **ML Check**: two trained models in the browser, tested on locked data, with evidence and human review kept separate |
 
 ---
 

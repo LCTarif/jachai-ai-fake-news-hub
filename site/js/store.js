@@ -66,6 +66,8 @@
     if (total >= 50) return 'Weak or partial verification';
     return 'Insufficient verification';
   }
+  /** Week 13: claims that came from the ML Check page. The model only gives a signal, so a person must decide. */
+  const ML_ORIGIN = 'ML Check';
   /** Approval gate. Returns a list of reasons a status cannot be used yet. */
   function gate(c, status) {
     const problems = [];
@@ -73,6 +75,7 @@
     if (!String(c.verification_method || '').trim()) problems.push('Record the verification method.');
     if (!String(c.evidence_summary || '').trim()) problems.push('Record the evidence found.');
     if (status !== 'Unverifiable' && !/^https?:\/\//i.test(String(c.source_url || ''))) problems.push('A source URL is required for this verdict.');
+    if (c.origin === ML_ORIGIN && !String(c.reviewer || '').trim()) problems.push('This claim came from the ML Check. Write the reviewer name: a person must make this decision.');
     if (status === 'Verified' && c.risk_level === 'High') {
       if (scoreTotal(c) < 85) problems.push('High-risk claim: Verified needs a score of at least 85.');
       if (c.primary_source !== 'Yes') problems.push('High-risk claim: Verified needs a primary or official source.');
@@ -104,6 +107,8 @@
         primary_source: 'No', second_check: 'No', reviewer: '', date_investigated: '', time_investigated: '',
         score_factual: 0, score_source: 0, score_statistical: 0, score_contextual: 0, score_bias: 0, score_recency: 0, score_evidence: 0, score_total: 0,
       }, fields);
+      // The ML model never sets a verdict: whatever the caller sends, the file starts as Pending with no score and no reviewer.
+      if (row.origin === ML_ORIGIN) { Object.assign(row, { status: 'Pending', reviewer: '', score_total: 0 }); SCORE_KEYS.forEach((k) => { row[k] = 0; }); }
       db.claims.unshift(row);
       db.audit.unshift({ at: nowStamp(), what: `Claim ${row.claim_id} submitted` });
       save();
@@ -113,6 +118,12 @@
       sync();
       const c = api.claim(id);
       const before = c.status;
+      if (c.origin === ML_ORIGIN) {
+        const next = Object.assign({}, c, fields, { origin: ML_ORIGIN });
+        const problems = gate(next, next.status);
+        if (problems.length) throw new Error(problems.join(' '));
+        fields = Object.assign({}, fields, { origin: ML_ORIGIN });
+      }
       Object.assign(c, fields);
       c.score_total = scoreTotal(c);
       if (fields.status && fields.status !== 'Pending' && (before === 'Pending' || !c.date_investigated)) {

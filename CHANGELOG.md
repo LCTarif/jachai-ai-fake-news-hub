@@ -2,6 +2,22 @@
 
 All notable changes to Jachai. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] - Unreleased
+
+ML-based fake news detection (Week 13). Built on the branch `week13-ml`.
+
+### Added
+- **ML Check** page (`#/ml`): two trained models, one for English and one for Bangla, run in the browser and answer Real, Fake or Uncertain.
+- Risk warnings, a second opinion from the AI, a separate evidence panel, and a human review of every answer.
+- A history of checks with its own storage key (`jachai:v1:ml-history`), CSV and JSON export, and a flag for repeated texts.
+- A performance page with the test results, confusion matrices, common errors and agreement with human reviews.
+- `tests/ml-parity.test.mjs` (275 texts, same answers as the Python model) and `tests/ml-check.test.mjs` (32 tests).
+
+### Changed
+- A claim that comes from the ML Check always starts as Pending. It needs a method, evidence, a source and a reviewer name before it can get a verdict. `store.js` enforces this.
+
+The database key, `seedVersion` and the backup format did not change.
+
 ## [2.3.0] - 2026-12-22
 
 AI security & responsible use (Week 12). See [SECURITY.md](SECURITY.md).

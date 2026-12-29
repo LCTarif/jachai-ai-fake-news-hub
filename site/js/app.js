@@ -89,7 +89,7 @@
   }
 
   /* Origins and categories: the fixed lists plus any value already in the records, so every claim can be filtered (SQA BUG-04). */
-  const ORIGINS = ['AI response', 'Fictional story', 'AI analyzer (Gemini API)', 'RAG Evidence Checker'];
+  const ORIGINS = ['AI response', 'Fictional story', 'AI analyzer (Gemini API)', 'RAG Evidence Checker', 'ML Check'];
   const listWith = (base, key) => [...new Set([...base, ...S.all('claims').map((c) => c[key]).filter(Boolean)])];
 
   const LINKS = [['https://github.com/LCTarif/jachai-ai-fake-news-hub', 'Source on GitHub'], ['https://www.linkedin.com/in/tariful-hoque-582321259', 'LinkedIn'], ['https://myupdatedpersonalportfoloiwebsite.netlify.app/', 'Portfolio']];
@@ -345,6 +345,7 @@
         <dt>Source accessed</dt><dd>${esc(c.date_accessed || 'Not yet')}</dd>
         <dt>Source 1</dt><dd>${link(c.source_url)}</dd>
         ${c.source_url_2 ? `<dt>Source 2</dt><dd>${link(c.source_url_2)}</dd>` : ''}
+        ${c.ml_signal ? `<dt>ML model signal</dt><dd>${esc(c.ml_signal)}</dd>` : ''}
       </dl>
       <form id="inv-form" novalidate>
         <fieldset><legend>Investigation record</legend>
@@ -381,7 +382,7 @@
         const total = S.scoreTotal(f);
         d.querySelector('#i-total').textContent = total;
         d.querySelector('#i-band').textContent = S.band(total);
-        const problems = S.gate(f, d.querySelector('#i-status').value);
+        const problems = S.gate(Object.assign({ origin: c.origin }, f), d.querySelector('#i-status').value);
         // SQA BUG-18: a source cannot be accessed in the future.
         if (f.date_accessed && f.date_accessed > S.today()) problems.unshift('The date accessed cannot be after today.');
         d.querySelector('#i-guard').innerHTML = problems.length ? `<div class="guard" role="alert">${problems.map(esc).join('<br>')}</div>` : '';
@@ -697,6 +698,7 @@
           <dl class="stack">
             <dt>Frontend</dt><dd>HTML, CSS and plain JavaScript. Charts are hand-made SVG. No framework.</dd>
             <dt>AI</dt><dd>Google Gemini API (free tier), called from a serverless function in Node.js. A RAG checker answers from a 109-chunk knowledge base.</dd>
+            <dt>ML</dt><dd>Two models trained in Python (scikit-learn) for English and Bangla. They run in the browser and only give a signal.</dd>
             <dt>Data</dt><dd>Stored in the browser (localStorage), with CSV and JSON export, restore and reset.</dd>
             <dt>Hosting</dt><dd>Vercel, deployed from GitHub (the first version ran on Netlify). Server tests run in GitHub Actions.</dd>
             <dt>Design</dt><dd>Light and dark themes, works on phones from 360 px wide, keyboard friendly.</dd>
@@ -718,7 +720,7 @@
       <div class="kpis about-stats">
         ${stat(24, 'Playwright browser tests', 'Chromium, Edge and WebKit')}
         ${stat(91, 'Postman assertions', 'across 15 API requests')}
-        ${stat(58, 'Server tests', 'with a fake Gemini, no real calls')}
+        ${stat(107, 'Automated tests', '74 for the server and 33 for the ML Check, no real AI calls')}
         ${stat(17, 'Analyzer cases', 'Bangla, prompt injection, errors, limits')}
       </div>
       <p class="small muted">Also load-tested with k6 (up to 200 virtual users on a local copy) and scanned with OWASP ZAP. The missing security headers that ZAP reported were then added.</p>
@@ -1075,12 +1077,18 @@
     paintKb();
   }
 
+  /* ML Check (Week 13): the page lives in ml-check.js and borrows these helpers */
+  function renderMl() {
+    window.JachaiMl.render(view, { esc, toast, download, stamp, openClaim, openDrawer, closeDrawer, savedName, aiColor: AI_LABEL_COLOR, AI_ENDPOINT, RAG_ENDPOINT });
+  }
+
   /* Router */
   const NAV_ICON = {
     dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
     claims: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/>',
     analyzer: '<path d="M11 3l1.9 4.9L18 9.8l-5.1 1.9L11 16.6l-1.9-4.9L4 9.8l5.1-1.9z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
     rag: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/>',
+    ml: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/><circle cx="18.5" cy="6.5" r="2.5"/>',
     sources: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6"/>',
     news: '<rect x="3" y="4" width="14" height="16" rx="2"/><path d="M17 8h2.5a1.5 1.5 0 0 1 1.5 1.5V18a2 2 0 0 1-2 2M7 8.5h6M7 12h6M7 15.5h4"/>',
     bias: '<path d="M12 3v17M7 21h10M5 7h14"/><path d="M5 7l-2.5 6a2.6 2.6 0 0 0 5 0zM19 7l-2.5 6a2.6 2.6 0 0 0 5 0z"/>',
@@ -1089,7 +1097,7 @@
     data: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
   };
   const ROUTES = [
-    ['dashboard', 'Dashboard', renderDashboard], ['claims', 'Claims', renderClaims], ['analyzer', 'AI Analyzer', renderAnalyzer], ['rag', 'RAG Checker', renderRag],
+    ['dashboard', 'Dashboard', renderDashboard], ['claims', 'Claims', renderClaims], ['analyzer', 'AI Analyzer', renderAnalyzer], ['rag', 'RAG Checker', renderRag], ['ml', 'ML Check', renderMl],
     ['sources', 'Sources', renderSources], ['news', 'Fake News', renderNews], ['bias', 'Bias & Comparison', renderBias], ['method', 'Method', renderMethod], ['data', 'Data Desk', renderData], ['about', 'About', renderAbout],
   ];
   document.getElementById('nav').innerHTML = ROUTES.map(([id, label]) => `<li><a href="#/${id}" data-nav="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[id]}</svg>${esc(label)}</a></li>`).join('');
