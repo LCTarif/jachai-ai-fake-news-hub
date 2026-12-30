@@ -2,9 +2,9 @@
 
 All notable changes to Jachai. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [2.4.0] - Unreleased
+## [2.4.0] - 2026-12-30
 
-ML-based fake news detection (Week 13). Built on the branch `week13-ml`.
+ML-based fake news detection (Week 13).
 
 ### Added
 - **ML Check** page (`#/ml`): two trained models, one for English and one for Bangla, run in the browser and answer Real, Fake or Uncertain.
