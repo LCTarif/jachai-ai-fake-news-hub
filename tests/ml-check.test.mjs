@@ -121,6 +121,21 @@ await check('ML18', 'A full history drops the oldest check without a review', ()
 await check('ML19', 'Banglish is always Uncertain, with a Banglish warning', () => { const r = run('', 'Ajke theke desher shob school bondho, shorkar notun ghoshona diyeche'); return r.result.label === 'Uncertain' && r.codes.includes('BANGLISH'); });
 await check('ML20', 'Fewer than 4 words is Uncertain', () => run('', 'Breaking news today').result.why === 'too short');
 await check('ML21', 'Short text gets an answer and the short-text warning', () => { const r = run('', 'সরকার আগামী মাস থেকে সব স্কুলে বিনামূল্যে দুপুরের খাবার দেবে'); return r.result.why !== 'too short' && r.codes.includes('SHORT'); });
+await check('ML33', 'Short text never gets Real, whatever the score, and the page says why', () => {
+  const m = model.bangla, w = m.words.filter((x, i) => m.weight[i] < 0 && !x.includes(' ')).sort((a, b) => m.weight[m.words.indexOf(a)] - m.weight[m.words.indexOf(b)]);
+  const short = E.check(w.slice(0, 12).join(' '), m), long = E.check(w.slice(0, 60).join(' '), m);
+  return { pass: short.score < 0.1 && short.label === 'Uncertain' && short.why === 'short, no warning sign' && short.cut.real_up_to === 0 && long.label === 'Real', note: `short ${short.score.toFixed(3)} ${short.label}, long ${long.score.toFixed(3)} ${long.label}` };
+});
+await check('ML34', 'Changing a party, leader or religious name does not change the score', () => {
+  const s = (t) => run('', t).result.score, bn = (n) => s(`${n} নেতারা আজ ঢাকায় সমাবেশ করেছেন এবং সরকারের কাছে নতুন দাবি জানিয়েছেন`), en = (n) => s(`${n} leaders held a rally in the capital and asked the government for a new plan`);
+  return ['বিএনপির', 'জামায়াতের', 'এনসিপি', 'হেফাজতের'].every((n) => bn(n) === bn('আওয়ামী লীগের')) && ['Republican', 'Muslim', 'BNP', 'Hindu'].every((n) => en(n) === en('Democrat'));
+});
+await check('ML35', 'English answers are marked as experimental, Bangla answers are not', async () => run('', 'The minister said the new plan will help people in every district').codes.includes('ENGLISH') && !run('', 'সরকার আগামী মাস থেকে সব স্কুলে বিনামূল্যে দুপুরের খাবার দেবে').codes.includes('ENGLISH') && /r\.lang === 'english' \? ' <span class="rag-badge off">Experimental/.test(await text('site/js/ml-check.js')));
+await check('ML36', 'An edited backup cannot give an ML claim a verdict without a person; a complete one stays, and other claims are not touched', async () => {
+  const { S } = await database(); const a = S.addClaim(E.claimFields(checked(newHistory()))).claim_id, b = S.addClaim(E.claimFields(checked(newHistory()))).claim_id, j = JSON.parse(S.exportJson()), of = (id) => j.claims.find((c) => c.claim_id === id), old = j.claims.filter((c) => c.origin !== 'ML Check').map((c) => c.status).join();
+  of(a).status = 'False'; Object.assign(of(b), { status: 'False', reviewer: 'Test Person', verification_method: 'x', evidence_summary: 'y', source_url: 'https://example.org' });
+  const r = S.importJson(JSON.stringify(j)); return r.setPending === 1 && S.claim(a).status === 'Pending' && S.claim(b).status === 'False' && old === S.all('claims').filter((c) => c.origin !== 'ML Check').map((c) => c.status).join();
+});
 await check('ML22', 'Old years are found in Bangla and English digits, not this year or long numbers', () => run('', 'মন্ত্রী ২০১৮ সালে এ কথা বলেন বলে জানা গেছে').codes.includes('OLD_YEAR') && run('', 'The minister said this in 2019 at a public event').codes.includes('OLD_YEAR') && !run('', 'The minister said in 2026 that 120195 people came to the event').codes.includes('OLD_YEAR'));
 await check('ML23', '"আজ" is found as a word, but not inside "সমাজ"', () => run('', 'আজ ঢাকায় একটি বড় সভা হবে বলে জানা গেছে').codes.includes('TIME_WORD') && !run('', 'সমাজ বদলাতে হলে সবাইকে কাজ করতে হবে বলে মনে করি').codes.includes('TIME_WORD'));
 await check('ML24', 'Clickbait, satire and political-name signs are found', () => { const c = run("YOU WON'T BELIEVE THIS SHOCKING VIDEO!!", 'A satire page says Donald Trump will move to Dhaka').codes; return ['CLICKBAIT', 'SATIRE', 'POLITICAL_NAME', 'ENGLISH'].every((x) => c.includes(x)); });
@@ -130,7 +145,7 @@ await check('ML27', 'Warnings never change the score', () => { const t = 'The mi
 await check('ML28', 'A damaged model file is refused', () => { try { E.prepare({ language: 'english', words: ['a'] }); return false; } catch { return true; } });
 
 /* 5. Files on the site */
-await check('ML29', 'The website uses exactly the frozen Phase 3 models', () => ['english', 'bangla'].every((l) => createHash('sha256').update(bytes[l]).digest('hex') === metrics.models[l].sha256 && JSON.stringify(model[l].cuts) === JSON.stringify(metrics.models[l].cuts)));
+await check('ML29', 'The website uses exactly the frozen models that were tested', () => ['english', 'bangla'].every((l) => createHash('sha256').update(bytes[l]).digest('hex') === metrics.models[l].sha256 && JSON.stringify(model[l].cuts) === JSON.stringify(metrics.models[l].cuts)));
 await check('ML30', 'Both models together are smaller than 5 MB', () => { const mb = (bytes.english.length + bytes.bangla.length) / 1e6; return { pass: mb < 5, note: `${mb.toFixed(2)} MB` }; });
 await check('ML31', 'No inline style or event code, so the strict Content-Security-Policy still works', async () => { const t = (await text('site/js/ml-check.js')) + (await text('site/index.html')); return !/[^-]style="|\son(click|load|error|input)=|<script>/.test(t); });
 await check('ML32', 'Every number set on the Performance page adds up', () => metrics.sets.every((s) => Object.values(s.lengths).every((x) => { const [[a, b], [d, e]] = x.matrix; return a + b + d + e === x.rows && Math.abs((a + e) / x.rows - x.accuracy) < 1e-4; })));

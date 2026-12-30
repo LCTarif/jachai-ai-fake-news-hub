@@ -72,15 +72,19 @@
     let sum = m.intercept;
     const pushes = parts.map(([i, v]) => { const push = (v / len) * m.weight[i]; sum += push; return { word: m.words[i], push }; });
     const score = 1 / (1 + Math.exp(-(m.slope * sum + m.shift)));
-    const cut = w.length < m.short_under ? m.cuts.short : m.cuts.long;
+    const short = w.length < m.short_under;
+    // Since version 2, a short text never gets Real: in our tests most of the mistakes were short texts called Real.
+    const noReal = short && m.real_on_short === false;
+    const cut = short ? (noReal ? { fake_from: m.cuts.short.fake_from, real_up_to: 0 } : m.cuts.short) : m.cuts.long;
     let label = 'Uncertain', why = '';
     if (w.length < m.min_words) why = 'too short';
     else if (known < m.known_word_limit) why = 'unfamiliar words or language';
     else if (score >= cut.fake_from) label = 'Fake';
+    else if (noReal && score <= m.cuts.short.real_up_to) why = 'short, no warning sign';
     else if (score <= cut.real_up_to) label = 'Real';
     else why = 'weak score';
     pushes.sort((a, b) => Math.abs(b.push) - Math.abs(a.push));
-    return { lang: m.language, score, label, why, words: w.length, known, cut, short: w.length < m.short_under, pushes: pushes.slice(0, 8).filter((x) => x.push), unknown: [...new Set(w.filter((x) => !isKnown(x)))].slice(0, 8) };
+    return { lang: m.language, score, label, why, words: w.length, known, cut, short, pushes: pushes.slice(0, 8).filter((x) => x.push), unknown: [...new Set(w.filter((x) => !isKnown(x)))].slice(0, 8) };
   }
 
   /** Headline and article are cleaned apart and joined, the way the training rows were made. */
@@ -143,8 +147,8 @@
     if (bait.length) add('CLICKBAIT', 'medium', `Clickbait signs: ${bait.slice(0, 4).join(', ')}.`);
     // Known weak points of the models (Chapter 3)
     const names = hits(LISTS.names, raw);
-    if (names.length) add('POLITICAL_NAME', 'medium', `It names ${quote(names)}. In our tests, changing only a political name moved the score. Do not trust the score alone here.`);
-    if (r.lang === 'english') add('ENGLISH', 'info', 'The English model learned mostly from US news of 2015 to 2017. It is weak on other sources.');
+    if (names.length) add('POLITICAL_NAME', 'medium', `It names ${quote(names)}. The model does not see party and leader names, but the words around them can still be one-sided.`);
+    if (r.lang === 'english') add('ENGLISH', 'medium', 'The English model is experimental. It learned mostly from US news of 2015 to 2017 and is weak on other sources.');
     // Other opinions and history
     const cmp = compareAi(r.label, a.ai && a.ai.label);
     if (cmp === 'opposite') add('AI_DISAGREES', 'high', `The model says ${r.label}, but the AI says ${a.ai.label}. A person must check this one.`);

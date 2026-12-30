@@ -34,7 +34,7 @@
     view = el; U = helpers;
     const p = params(), tab = ['history', 'performance'].includes(p.get('tab')) ? p.get('tab') : 'check';
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">ML desk &middot; Week 13</div><h2>ML Check</h2>
+      <div class="head"><div><div class="kicker">ML desk &middot; Week 13</div><h1>ML Check</h1>
       <p class="lede">A trained model reads the writing style of a news text in English or Bangla and says Real, Fake or Uncertain. A person then checks the facts and makes the final call.</p></div></div>
       <nav class="ml-tabs" aria-label="ML Check sections">${[['check', 'Check a text', '#/ml'], ['history', `History (${H.all().length})`, '#/ml?tab=history'], ['performance', 'Model performance', '#/ml?tab=performance']].map(([id, name, href]) => `<a href="${href}"${id === tab ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
       <div id="ml-tab"></div>`;
@@ -112,15 +112,15 @@
 
   function modelCard(r) {
     const color = COLOR[r.label], score = Math.round(r.score * 100);
-    const why = { 'too short': 'The text is too short, so the model does not guess.', 'unfamiliar words or language': 'The model does not know enough of these words, so it does not guess.', 'weak score': 'The score is in the middle, so the model does not guess.' }[r.why];
+    const why = { 'too short': 'The text is too short, so the model does not guess.', 'unfamiliar words or language': 'The model does not know enough of these words, so it does not guess.', 'weak score': 'The score is in the middle, so the model does not guess.', 'short, no warning sign': 'No warning sign was found in this short text. This does not mean it is true. Check the source.' }[r.why];
     const max = Math.max(...r.pushes.map((p) => Math.abs(p.push)), 0.0001);
     const cut = r.cut_offs || { fake_from: 0.8, real_up_to: 0.2 };
     const list = (dir) => r.pushes.filter((p) => (dir > 0 ? p.push > 0 : p.push < 0)).map((p) => `<li><span${langAttr(p.word)}>${esc(p.word)}</span><span class="ml-push"><b data-style="width:${Math.round((Math.abs(p.push) / max) * 100)}%;background:${dir > 0 ? COLOR.Fake : COLOR.Real}"></b></span></li>`).join('') || '<li class="muted">None</li>';
     return `<article class="panel ai-card" id="ml-answer" tabindex="-1" aria-labelledby="h-ml" data-style="--c:${color}">
-      <h3 id="h-ml" class="ml-h">Model answer <span class="mono muted">${esc(r.id)}</span></h3>
+      <h3 id="h-ml" class="ml-h">Model answer <span class="mono muted">${esc(r.id)}</span>${r.lang === 'english' ? ' <span class="rag-badge off">Experimental</span>' : ''}</h3>
       <div class="ai-top">${tag(r.label, true)}<div class="ai-conf"><div class="small"><b>${r.label === 'Uncertain' ? `Fake score: ${score}/100` : `Model confidence: ${E.sureness(r.label, r.score)}/100`}</b>${r.label === 'Uncertain' ? '' : ` <span class="muted">Fake score ${score}/100</span>`}</div></div></div>
       <p class="ai-claim"${langAttr(r.headline || r.text)}>&ldquo;${esc((r.headline || r.text).slice(0, 220))}${(r.headline || r.text).length > 220 ? '...' : ''}&rdquo;</p>
-      <div class="ml-scale" role="img" aria-label="Fake score ${score} out of 100. Real up to ${Math.round(cut.real_up_to * 100)}, Fake from ${Math.round(cut.fake_from * 100)}, Uncertain between."><i class="r" data-style="width:${cut.real_up_to * 100}%"></i><i class="u" data-style="width:${(cut.fake_from - cut.real_up_to) * 100}%"></i><i class="f" data-style="width:${(1 - cut.fake_from) * 100}%"></i><b data-style="left:${score}%"></b></div>
+      <div class="ml-scale" role="img" aria-label="Fake score ${score} out of 100. ${cut.real_up_to ? `Real up to ${Math.round(cut.real_up_to * 100)}` : 'Real is not used for short text'}, Fake from ${Math.round(cut.fake_from * 100)}, Uncertain between."><i class="r" data-style="width:${cut.real_up_to * 100}%"></i><i class="u" data-style="width:${(cut.fake_from - cut.real_up_to) * 100}%"></i><i class="f" data-style="width:${(1 - cut.fake_from) * 100}%"></i><b data-style="left:${score}%"></b></div>
       <div class="ml-scale-text small muted" aria-hidden="true"><span>Real style</span><span>Uncertain</span><span>Fake style</span></div>
       <p class="small">${why || `The words and style look like the ${r.label === 'Fake' ? 'fake' : 'real'} news the model learned from.`} <b>The score is not the chance that the claim is ${r.label === 'Real' ? 'true' : 'false'}.</b></p>
       <h4 class="ai-h">Words that moved the score most</h4>
@@ -298,6 +298,7 @@
     const cell = (l) => `<td class="num">${pct(x[l].precision)}</td><td class="num">${pct(x[l].recall)}</td><td class="num">${pct(x[l].f1)}</td>`;
     box.innerHTML = `
       <p class="small muted">${esc(M.algorithm)}. Tested on ${esc(M.tested_on)}. The numbers come from the training scripts.</p>
+      <p class="small"><b>On 200 new short claims from late 2026</b> the model was right on ${pct(M.new_claims.bangla.forced_accuracy, 0)} in Bangla and ${pct(M.new_claims.english.forced_accuracy, 0)} in English, when it had to choose. A coin toss gives 50%. On this site it says Uncertain to most short texts.</p>
       <div class="kpis">${kpi(acc('external_test_bangla_2025', 'full text'), 'Bangla, full articles', 'right on new news of 2025')}${kpi(acc('external_test_bangla_2025', 'headline only'), 'Bangla, headline only', 'right on the same news')}${kpi(acc('external_test_english_liar', 'headline only'), 'English, short claims', 'right on a new source, like a coin toss')}${kpi(pct(M.new_source.find((r) => r.id === 'ISOT fake sites').never_seen), 'English, new fake sites', 'of their articles found')}</div>
       <section class="panel" aria-labelledby="h-perf"><h3 id="h-perf">Test results</h3>
         <div class="ml-pick"><div><label for="ml-set">Test</label><select id="ml-set">${M.sets.map((s) => `<option value="${esc(s.id)}"${s === set ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div><div><label for="ml-len">Text given to the model</label><select id="ml-len">${Object.keys(set.lengths).map((l) => `<option${l === pick.length ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>
@@ -308,11 +309,11 @@
       <div class="dash" data-style="margin-top:16px">
         <section class="panel c6" aria-labelledby="h-err"><h3 id="h-err">Common errors</h3>
           <div class="table-wrap ml-fit" data-style="margin:10px 0"><table><thead><tr><th>Full articles</th><th class="num">Real called Fake</th><th class="num">Fake called Real</th><th class="num">Texts</th></tr></thead><tbody>${['bangla', 'english'].map((l) => `<tr><th scope="row">${E.LANG_NAME[l]}</th><td class="num">${M.errors[l].real_called_fake}</td><td class="num">${M.errors[l].fake_called_real}</td><td class="num">${M.errors[l].rows.toLocaleString('en')}</td></tr>`).join('')}</tbody></table></div>
-          <p class="small muted">${esc(M.causes_note)}</p><ul class="ticks warn">${M.causes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></section>
+          <p class="small muted">${esc(M.causes_note)} They come from the first version.</p><ul class="ticks warn">${M.causes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></section>
         <section class="panel c6" aria-labelledby="h-new"><h3 id="h-new">What happens with a source it never saw</h3>
-          <p class="small muted">Accuracy on full articles, with the source in training and without it.</p>
+          <p class="small muted">Accuracy on full articles, with the source in training and without it. Measured on the first version.</p>
           <div class="table-wrap ml-fit"><table><thead><tr><th>Source</th><th class="num">Seen</th><th class="num">Never seen</th></tr></thead><tbody>${M.new_source.map((r) => `<tr><td>${esc(r.source)}</td><td class="num">${pct(r.seen)}</td><td class="num">${pct(r.never_seen)}</td></tr>`).join('')}</tbody></table></div>
-          <p class="small" data-style="margin:12px 0 0"><b>Political names move the score.</b> Changing <span lang="bn">আওয়ামী লীগ</span> to <span lang="bn">জামায়াত</span> raised the fake score by ${(M.name_swap.average_change * 100).toFixed(0)} points on average, in ${M.name_swap.texts} test texts.</p></section>
+          <p class="small" data-style="margin:12px 0 0"><b>Party and leader names are hidden from the model.</b> Changing <span lang="bn">আওয়ামী লীগ</span> to <span lang="bn">জামায়াত</span> now moves the fake score by ${Math.abs(M.name_swap.average_change * 100).toFixed(0)} points on average, in ${M.name_swap.texts} test texts. In the first version it was ${(M.name_swap.first_version * 100).toFixed(0)} points. Country names are not hidden: changing ${esc(M.largest_swap_left.change)} still moves it by ${Math.abs(M.largest_swap_left.average_change * 100).toFixed(0)} points.</p></section>
         <section class="panel c12" id="ml-agree" aria-labelledby="h-agree"><h3 id="h-agree">Agreement with human reviews</h3>
           ${A.reviewed ? `<p class="small">People agreed with the model on <b>${A.agree} of ${A.reviewed}</b> reviewed checks (${pct(A.agree / A.reviewed, 0)}). ${A.checks - A.reviewed} ${A.checks - A.reviewed === 1 ? 'check is' : 'checks are'} not reviewed yet.${A.reviewed < 30 ? ' This is too few to judge the model.' : ''}</p>
             <div class="ml-perf"><div>${matrixTable(H.LABELS.map((l) => `Model: ${l}`), H.LABELS.map((l) => `Person: ${l}`), A.matrix, '')}</div><div>${A.reasons.length ? `<h4 class="ai-h">Why the model was wrong</h4><ul class="ai-list small">${A.reasons.map(([r, n]) => `<li>${esc(r)}: ${n}</li>`).join('')}</ul>` : '<p class="small muted">No corrections yet.</p>'}</div></div>` : `<div class="empty">No human reviews in this browser yet. <a href="#/ml">Check a text</a> and review the answer.</div>`}</section>

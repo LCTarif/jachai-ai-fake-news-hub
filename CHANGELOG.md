@@ -11,10 +11,18 @@ ML-based fake news detection (Week 13). Built on the branch `week13-ml`.
 - Risk warnings, a second opinion from the AI, a separate evidence panel, and a human review of every answer.
 - A history of checks with its own storage key (`jachai:v1:ml-history`), CSV and JSON export, and a flag for repeated texts.
 - A performance page with the test results, confusion matrices, common errors and agreement with human reviews.
-- `tests/ml-parity.test.mjs` (275 texts, same answers as the Python model) and `tests/ml-check.test.mjs` (32 tests).
+- `tests/ml-parity.test.mjs` (275 texts, same answers as the Python model) and `tests/ml-check.test.mjs` (36 tests).
+- The second version of the models, trained without the names of parties, leaders and religious groups. Swapping such a name no longer moves the score.
+- An Experimental mark on every English answer, and the result on 200 new claims on the performance page.
 
 ### Changed
-- A claim that comes from the ML Check always starts as Pending. It needs a method, evidence, a source and a reviewer name before it can get a verdict. `store.js` enforces this.
+- A claim that comes from the ML Check always starts as Pending. It needs a method, evidence, a source and a reviewer name before it can get a verdict. `store.js` enforces this, also for an imported backup file.
+- Text under 20 words never gets the answer Real.
+
+### Fixed
+- Every page now has a main heading (`h1`).
+- Buttons and lists are at least 44px high on a phone.
+- Tables that scroll sideways can be scrolled with the keyboard.
 
 The database key, `seedVersion` and the backup format did not change.
 

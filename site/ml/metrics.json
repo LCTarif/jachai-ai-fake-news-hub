@@ -5,35 +5,35 @@
  "models": {
   "english": {
    "file": "english.json",
-   "sha256": "ca6ed9849375fcc304eda6395daf9c9273e6439614f5a8b6db6ac2aa41304ee5",
+   "sha256": "12d2f78e6061c23429e278d1cdce36f726772d872b72c3063296af5630251203",
    "megabytes": 1.42,
    "features": 40000,
    "cuts": {
     "short": {
-     "fake_from": 0.88,
-     "real_up_to": 0.22
+     "fake_from": 0.86,
+     "real_up_to": 0.17
     },
     "long": {
-     "fake_from": 0.8,
-     "real_up_to": 0.23
+     "fake_from": 0.84,
+     "real_up_to": 0.24
     }
    },
    "short_under": 20,
-   "known_word_limit": 0.69
+   "known_word_limit": 0.67
   },
   "bangla": {
    "file": "bangla.json",
-   "sha256": "6c3d357c66cd891efc4cf79a3e4d40c0a5e66d188725e9c5d7adf30911dd9db7",
-   "megabytes": 2.12,
+   "sha256": "3586b258aabbfb864a1224336f14e961bcf1a380d15d766d3a4ad8eefc0cbf3b",
+   "megabytes": 2.13,
    "features": 40000,
    "cuts": {
     "short": {
-     "fake_from": 0.81,
-     "real_up_to": 0.22
+     "fake_from": 0.84,
+     "real_up_to": 0.15
     },
     "long": {
-     "fake_from": 0.69,
-     "real_up_to": 0.17
+     "fake_from": 0.7,
+     "real_up_to": 0.19
     }
    },
    "short_under": 20,
@@ -49,17 +49,17 @@
    "lengths": {
     "full text": {
      "rows": 1027,
-     "accuracy": 0.9299,
-     "macro_f1": 0.9299,
+     "accuracy": 0.9289,
+     "macro_f1": 0.9289,
      "real": {
-      "precision": 0.9165,
+      "precision": 0.9148,
       "recall": 0.9452,
-      "f1": 0.9306
+      "f1": 0.9297
      },
      "fake": {
-      "precision": 0.944,
-      "recall": 0.9147,
-      "f1": 0.9291
+      "precision": 0.9439,
+      "recall": 0.9128,
+      "f1": 0.9281
      },
      "matrix": [
       [
@@ -67,72 +67,72 @@
        28
       ],
       [
-       44,
-       472
+       45,
+       471
       ]
      ],
-     "uncertain": 0.1285,
-     "right_when_answered": 0.9609,
-     "said_fake_right": 0.9695,
-     "said_real_right": 0.9518
+     "uncertain": 0.1383,
+     "right_when_answered": 0.9605,
+     "said_fake_right": 0.969,
+     "said_real_right": 0.9515
     },
     "first 60 words": {
      "rows": 1027,
-     "accuracy": 0.8997,
-     "macro_f1": 0.8997,
+     "accuracy": 0.889,
+     "macro_f1": 0.889,
      "real": {
-      "precision": 0.9048,
-      "recall": 0.8924,
-      "f1": 0.8985
+      "precision": 0.8962,
+      "recall": 0.8787,
+      "f1": 0.8874
      },
      "fake": {
-      "precision": 0.8948,
-      "recall": 0.907,
-      "f1": 0.9009
+      "precision": 0.8821,
+      "recall": 0.8992,
+      "f1": 0.8906
      },
      "matrix": [
       [
-       456,
-       55
+       449,
+       62
       ],
       [
-       48,
-       468
+       52,
+       464
       ]
      ],
-     "uncertain": 0.2016,
-     "right_when_answered": 0.9512,
-     "said_fake_right": 0.9497,
-     "said_real_right": 0.9532
+     "uncertain": 0.2142,
+     "right_when_answered": 0.9566,
+     "said_fake_right": 0.9546,
+     "said_real_right": 0.959
     },
     "headline only": {
      "rows": 1027,
-     "accuracy": 0.7605,
-     "macro_f1": 0.7603,
+     "accuracy": 0.7517,
+     "macro_f1": 0.7514,
      "real": {
-      "precision": 0.7721,
-      "recall": 0.7358,
-      "f1": 0.7535
+      "precision": 0.7678,
+      "recall": 0.7182,
+      "f1": 0.7422
      },
      "fake": {
-      "precision": 0.75,
+      "precision": 0.7377,
       "recall": 0.7849,
-      "f1": 0.767
+      "f1": 0.7606
      },
      "matrix": [
       [
-       376,
-       135
+       367,
+       144
       ],
       [
        111,
        405
       ]
      ],
-     "uncertain": 0.4508,
-     "right_when_answered": 0.8723,
-     "said_fake_right": 0.885,
-     "said_real_right": 0.8592
+     "uncertain": 0.7614,
+     "right_when_answered": 0.8735,
+     "said_fake_right": 0.8735,
+     "said_real_right": null
     }
    }
   },
@@ -144,90 +144,90 @@
    "lengths": {
     "full text": {
      "rows": 1127,
-     "accuracy": 0.9077,
-     "macro_f1": 0.8965,
+     "accuracy": 0.9104,
+     "macro_f1": 0.8994,
      "real": {
-      "precision": 0.7837,
-      "recall": 0.9588,
-      "f1": 0.8624
+      "precision": 0.788,
+      "recall": 0.9618,
+      "f1": 0.8662
      },
      "fake": {
-      "precision": 0.9803,
-      "recall": 0.8856,
-      "f1": 0.9306
+      "precision": 0.9817,
+      "recall": 0.8882,
+      "f1": 0.9326
      },
      "matrix": [
       [
-       326,
-       14
+       327,
+       13
       ],
       [
-       90,
-       697
+       88,
+       699
       ]
      ],
-     "uncertain": 0.189,
-     "right_when_answered": 0.9716,
-     "said_fake_right": 0.9918,
-     "said_real_right": 0.9307
+     "uncertain": 0.1908,
+     "right_when_answered": 0.9704,
+     "said_fake_right": 0.99,
+     "said_real_right": 0.9323
     },
     "first 60 words": {
      "rows": 1127,
-     "accuracy": 0.8589,
-     "macro_f1": 0.8406,
+     "accuracy": 0.8616,
+     "macro_f1": 0.8426,
      "real": {
-      "precision": 0.7235,
-      "recall": 0.8618,
-      "f1": 0.7866
+      "precision": 0.7323,
+      "recall": 0.8529,
+      "f1": 0.788
      },
      "fake": {
-      "precision": 0.9349,
-      "recall": 0.8577,
-      "f1": 0.8946
+      "precision": 0.9316,
+      "recall": 0.8653,
+      "f1": 0.8972
      },
      "matrix": [
       [
-       293,
-       47
+       290,
+       50
       ],
       [
-       112,
-       675
+       106,
+       681
       ]
      ],
-     "uncertain": 0.2555,
-     "right_when_answered": 0.9368,
-     "said_fake_right": 0.9565,
-     "said_real_right": 0.888
+     "uncertain": 0.2706,
+     "right_when_answered": 0.9453,
+     "said_fake_right": 0.9653,
+     "said_real_right": 0.8984
     },
     "headline only": {
      "rows": 1127,
-     "accuracy": 0.6637,
-     "macro_f1": 0.6395,
+     "accuracy": 0.6469,
+     "macro_f1": 0.6241,
      "real": {
-      "precision": 0.4606,
-      "recall": 0.6706,
-      "f1": 0.5461
+      "precision": 0.4431,
+      "recall": 0.6647,
+      "f1": 0.5318
      },
      "fake": {
-      "precision": 0.8228,
-      "recall": 0.6607,
-      "f1": 0.7329
+      "precision": 0.8152,
+      "recall": 0.6391,
+      "f1": 0.7165
      },
      "matrix": [
       [
-       228,
-       112
+       226,
+       114
       ],
       [
-       267,
-       520
+       284,
+       503
       ]
      ],
-     "uncertain": 0.5271,
-     "right_when_answered": 0.7448,
-     "said_fake_right": 0.9007,
-     "said_real_right": 0.5411
+     "uncertain": 0.7897,
+     "right_when_answered": 0.9072,
+     "said_fake_right": 0.9072,
+     "said_real_right": null
     }
    }
   },
@@ -239,90 +239,90 @@
    "lengths": {
     "full text": {
      "rows": 2988,
-     "accuracy": 0.8872,
-     "macro_f1": 0.8872,
+     "accuracy": 0.8845,
+     "macro_f1": 0.8845,
      "real": {
-      "precision": 0.8858,
-      "recall": 0.8899,
-      "f1": 0.8879
+      "precision": 0.8831,
+      "recall": 0.8873,
+      "f1": 0.8852
      },
      "fake": {
-      "precision": 0.8887,
-      "recall": 0.8845,
-      "f1": 0.8866
+      "precision": 0.886,
+      "recall": 0.8818,
+      "f1": 0.8839
      },
      "matrix": [
       [
-       1334,
-       165
+       1330,
+       169
       ],
       [
-       172,
-       1317
+       176,
+       1313
       ]
      ],
-     "uncertain": 0.2065,
-     "right_when_answered": 0.9498,
-     "said_fake_right": 0.9488,
-     "said_real_right": 0.9508
+     "uncertain": 0.2333,
+     "right_when_answered": 0.952,
+     "said_fake_right": 0.9578,
+     "said_real_right": 0.9469
     },
     "first 60 words": {
      "rows": 2988,
-     "accuracy": 0.8758,
-     "macro_f1": 0.8758,
+     "accuracy": 0.8661,
+     "macro_f1": 0.8661,
      "real": {
-      "precision": 0.8775,
-      "recall": 0.8746,
-      "f1": 0.876
+      "precision": 0.871,
+      "recall": 0.8606,
+      "f1": 0.8658
      },
      "fake": {
-      "precision": 0.8742,
-      "recall": 0.8771,
-      "f1": 0.8756
+      "precision": 0.8613,
+      "recall": 0.8717,
+      "f1": 0.8665
      },
      "matrix": [
       [
-       1311,
-       188
+       1290,
+       209
       ],
       [
-       183,
-       1306
+       191,
+       1298
       ]
      ],
-     "uncertain": 0.2637,
-     "right_when_answered": 0.945,
-     "said_fake_right": 0.9512,
-     "said_real_right": 0.9392
+     "uncertain": 0.2908,
+     "right_when_answered": 0.9429,
+     "said_fake_right": 0.954,
+     "said_real_right": 0.9333
     },
     "headline only": {
      "rows": 2988,
-     "accuracy": 0.7878,
-     "macro_f1": 0.7878,
+     "accuracy": 0.7808,
+     "macro_f1": 0.7808,
      "real": {
-      "precision": 0.7878,
-      "recall": 0.7899,
-      "f1": 0.7888
+      "precision": 0.7784,
+      "recall": 0.7872,
+      "f1": 0.7828
      },
      "fake": {
-      "precision": 0.7879,
-      "recall": 0.7858,
-      "f1": 0.7868
+      "precision": 0.7833,
+      "recall": 0.7743,
+      "f1": 0.7788
      },
      "matrix": [
       [
-       1184,
-       315
+       1180,
+       319
       ],
       [
-       319,
-       1170
+       336,
+       1153
       ]
      ],
-     "uncertain": 0.4548,
-     "right_when_answered": 0.9024,
-     "said_fake_right": 0.9269,
-     "said_real_right": 0.8853
+     "uncertain": 0.7801,
+     "right_when_answered": 0.9285,
+     "said_fake_right": 0.9313,
+     "said_real_right": 0.0
     }
    }
   },
@@ -334,32 +334,32 @@
    "lengths": {
     "headline only": {
      "rows": 10168,
-     "accuracy": 0.4943,
-     "macro_f1": 0.4929,
+     "accuracy": 0.4932,
+     "macro_f1": 0.4924,
      "real": {
-      "precision": 0.4498,
-      "recall": 0.6148,
-      "f1": 0.5195
+      "precision": 0.4479,
+      "recall": 0.5997,
+      "f1": 0.5128
      },
      "fake": {
-      "precision": 0.5632,
-      "recall": 0.3978,
-      "f1": 0.4663
+      "precision": 0.5599,
+      "recall": 0.4079,
+      "f1": 0.472
      },
      "matrix": [
       [
-       2780,
-       1742
+       2712,
+       1810
       ],
       [
-       3400,
-       2246
+       3343,
+       2303
       ]
      ],
-     "uncertain": 0.6105,
-     "right_when_answered": 0.4841,
-     "said_fake_right": 0.6203,
-     "said_real_right": 0.4453
+     "uncertain": 0.8351,
+     "right_when_answered": 0.5444,
+     "said_fake_right": 0.6236,
+     "said_real_right": 0.4566
     }
    }
   },
@@ -371,102 +371,102 @@
    "lengths": {
     "full text": {
      "rows": 1140,
-     "accuracy": 0.6272,
-     "macro_f1": 0.5809,
+     "accuracy": 0.6404,
+     "macro_f1": 0.58,
      "real": {
-      "precision": 0.401,
-      "recall": 0.4912,
-      "f1": 0.4415
+      "precision": 0.4071,
+      "recall": 0.4357,
+      "f1": 0.4209
      },
      "fake": {
-      "precision": 0.7587,
-      "recall": 0.6855,
-      "f1": 0.7202
+      "precision": 0.7506,
+      "recall": 0.7281,
+      "f1": 0.7392
      },
      "matrix": [
       [
-       168,
-       174
+       149,
+       193
+      ],
+      [
+       217,
+       581
+      ]
+     ],
+     "uncertain": 0.5965,
+     "right_when_answered": 0.7283,
+     "said_fake_right": 0.7953,
+     "said_real_right": 0.5447
+    },
+    "first 60 words": {
+     "rows": 1140,
+     "accuracy": 0.6386,
+     "macro_f1": 0.5971,
+     "real": {
+      "precision": 0.419,
+      "recall": 0.5292,
+      "f1": 0.4677
+     },
+     "fake": {
+      "precision": 0.7726,
+      "recall": 0.6855,
+      "f1": 0.7264
+     },
+     "matrix": [
+      [
+       181,
+       161
       ],
       [
        251,
        547
       ]
      ],
-     "uncertain": 0.5649,
-     "right_when_answered": 0.7137,
-     "said_fake_right": 0.7875,
-     "said_real_right": 0.5315
-    },
-    "first 60 words": {
-     "rows": 1140,
-     "accuracy": 0.6158,
-     "macro_f1": 0.5825,
-     "real": {
-      "precision": 0.3992,
-      "recall": 0.5556,
-      "f1": 0.4645
-     },
-     "fake": {
-      "precision": 0.7711,
-      "recall": 0.6416,
-      "f1": 0.7004
-     },
-     "matrix": [
-      [
-       190,
-       152
-      ],
-      [
-       286,
-       512
-      ]
-     ],
-     "uncertain": 0.5737,
-     "right_when_answered": 0.6831,
-     "said_fake_right": 0.7912,
-     "said_real_right": 0.5132
+     "uncertain": 0.6184,
+     "right_when_answered": 0.7057,
+     "said_fake_right": 0.8057,
+     "said_real_right": 0.5197
     },
     "headline only": {
      "rows": 1140,
-     "accuracy": 0.4939,
-     "macro_f1": 0.4888,
+     "accuracy": 0.5105,
+     "macro_f1": 0.5024,
      "real": {
-      "precision": 0.3285,
-      "recall": 0.6579,
-      "f1": 0.4382
+      "precision": 0.3344,
+      "recall": 0.6374,
+      "f1": 0.4386
      },
      "fake": {
-      "precision": 0.7429,
-      "recall": 0.4236,
-      "f1": 0.5395
+      "precision": 0.7459,
+      "recall": 0.4561,
+      "f1": 0.5661
      },
      "matrix": [
       [
-       225,
-       117
+       218,
+       124
       ],
       [
-       460,
-       338
+       434,
+       364
       ]
      ],
-     "uncertain": 0.7263,
-     "right_when_answered": 0.4776,
-     "said_fake_right": 0.8108,
-     "said_real_right": 0.3739
+     "uncertain": 0.9096,
+     "right_when_answered": 0.7961,
+     "said_fake_right": 0.8283,
+     "said_real_right": 0.0
     }
    }
   }
  ],
  "short_new_source": {
-  "english": 0.4943,
-  "bangla": 0.6637
+  "english": 0.4932,
+  "bangla": 0.6469
  },
  "errors": {
   "english": {
-   "real_called_fake": 59,
-   "fake_called_real": 60,
+   "real_called_fake": 45,
+   "fake_called_real": 65,
    "rows": 2988
   },
   "bangla": {
@@ -532,10 +532,28 @@
    "rows": 42
   }
  ],
+ "version": 2,
+ "new_claims": {
+  "english": {
+   "claims": 100,
+   "forced_accuracy": 0.68
+  },
+  "bangla": {
+   "claims": 100,
+   "forced_accuracy": 0.69
+  }
+ },
+ "largest_swap_left": {
+  "change": "China To Russia",
+  "texts": 61,
+  "average_change": 0.066,
+  "answers_flipped": 0.098
+ },
  "name_swap": {
   "change": "আওয়ামী লীগ to জামায়াত",
+  "first_version": 0.101,
   "texts": 37,
-  "average_change": 0.101,
-  "answers_flipped": 0.135
+  "average_change": 0.0,
+  "answers_flipped": 0.0
  }
 }

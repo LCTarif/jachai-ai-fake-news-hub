@@ -16,7 +16,7 @@
 <br><br>
 
 <a href="https://jachai-fact-check.vercel.app/"><img src="https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white" alt="Vercel"></a>
-<img src="https://img.shields.io/badge/tests-107_passing-15803d" alt="107 automated tests passing">
+<img src="https://img.shields.io/badge/tests-111_passing-15803d" alt="111 automated tests passing">
 <img src="https://img.shields.io/badge/OWASP_LLM_Top_10-assessed-b91c1c" alt="Assessed against the OWASP LLM Top 10">
 <a href="https://github.com/LCTarif/jachai-ai-fake-news-hub/actions/workflows/tests.yml"><img src="https://github.com/LCTarif/jachai-ai-fake-news-hub/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/Gemini_API-free_tier-4285F4?logo=googlegemini&logoColor=white" alt="Gemini API">
@@ -84,12 +84,15 @@ Two trained models, one for English and one for Bangla, read the **writing style
 
 | Test | Right |
 |---|---|
-| Bangla news of 2025, full articles | 90.8% |
-| Bangla news of 2025, headline only | 66.4% |
-| Short English political claims (LIAR) | 49.4%, no better than a coin toss |
+| Bangla news of 2025, full articles | 91.0% |
+| Bangla news of 2025, headline only | 64.7% |
+| Short English political claims (LIAR) | 49.3%, no better than a coin toss |
+| 200 new claims of late 2026, never used in training | Bangla 69%, English 68% |
 
 > [!WARNING]
 > The model learned writing style and sources, not truth. It **never sets a verdict**. A claim from this page starts as *Pending*, and `store.js` refuses a verdict without a method, evidence, a source and a reviewer name.
+
+**Short text never gets "Real".** In our tests most mistakes were short texts called Real, so the site now says that no warning sign was found and asks the reader to check the source. English answers are marked as experimental. Names of parties, leaders and religious groups are hidden from the models.
 
 The models are Logistic Regression on TF-IDF words and word pairs, trained with scikit-learn. `tests/ml-parity.test.mjs` checks that the JavaScript gives the same answers as Python.
 
@@ -367,7 +370,7 @@ flowchart LR
 | Repeat answers (same claim 3 times) | Live API | Same label 6 / 6 times; confidence moved 95–99 |
 
 ```bash
-npm test     # 107 tests, no API key and no network needed
+npm test     # 111 tests, no API key and no network needed
 ```
 
 The Postman collection is in [`postman/`](postman/). Import it, select the environment and put your own key in `GEMINI_API_KEY` in your private workspace.
@@ -460,7 +463,7 @@ jachai-ai-fake-news-hub/
 │   ├── sqa-fixes.test.mjs         13 tests for the server-side SQA fixes
 │   ├── week12-fixes.test.mjs      16 tests for the Week 12 security fixes
 │   ├── ml-parity.test.mjs         275 texts: JavaScript against the Python model
-│   ├── ml-check.test.mjs          32 tests for the ML Check
+│   ├── ml-check.test.mjs          36 tests for the ML Check
 │   ├── retrieval-eval.mjs         retrieval quality on the real knowledge base
 │   └── live-rag-tests.mjs         end-to-end tests with the real free API
 ├── postman/                       collection (15 requests, 91 tests) + env template

@@ -181,7 +181,7 @@
     const pct = (n) => (investigated ? `${Math.round((n / investigated) * 100)}% of investigated` : 'No verdicts yet');
     const last = aiHistory[0];
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">Front page</div><h2>Verification dashboard</h2>
+      <div class="head"><div><div class="kicker">Front page</div><h1>Verification dashboard</h1>
       <p class="lede">Live counts from every claim file. Change a verdict and these numbers update.</p></div>
       <a class="btn primary" href="#/analyzer">+ Check a new claim</a></div>
       <div class="dash-top">
@@ -274,7 +274,7 @@
   }
   function renderClaims() {
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">Claims desk</div><h2>Claim verification</h2>
+      <div class="head"><div><div class="kicker">Claims desk</div><h1>Claim verification</h1>
       <p class="lede">One atomic claim per file. Each file holds the exact AI statement, how it was checked, the evidence, and the verdict.</p></div>
       <div class="head-actions"><button class="btn primary" id="new-claim">File a new claim</button><button class="btn" id="csv-claims">Export CSV</button></div></div>
       <div class="filters">
@@ -410,7 +410,7 @@
   function renderNews() {
     const news = S.all('news');
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">Fiction lab</div><h2>Fake news investigation</h2>
+      <div class="head"><div><div class="kicker">Fiction lab</div><h1>Fake news investigation</h1>
       <p class="lede">Five stories written by AI for this exercise. All of them are fiction. Each is broken into claims, checked, then set beside a version that keeps only what could be verified.</p></div>
       <div data-style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="new-story">File a story</button><button class="btn" id="csv-news">Export CSV</button></div></div>
       ${news.map((n) => {
@@ -463,7 +463,7 @@
   function renderSources() {
     const rows = S.all('sources').filter((s) => srcFilter.status === 'All' || s.citation_status === srcFilter.status);
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">Sources desk</div><h2>Source verification</h2>
+      <div class="head"><div><div class="kicker">Sources desk</div><h1>Source verification</h1>
       <p class="lede">Does the publication exist, and does it say what the AI claims it says? A real paper can still be misrepresented.</p></div>
       <div data-style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="new-src">Record a source</button><button class="btn" id="csv-src">Export CSV</button></div></div>
       <div class="filters"><div><label for="sf">Citation result</label><select id="sf">${opts(['All', ...CITE], srcFilter.status)}</select></div></div>
@@ -540,7 +540,7 @@
     const avg = (t, k) => { const r = comps.filter((c) => c.ai_tool === t && c[k] !== '' && c[k] != null); return r.length ? (r.reduce((a, c) => a + Number(c[k]), 0) / r.length).toFixed(1) : '-'; };
     const sum = (t, k) => comps.filter((c) => c.ai_tool === t).reduce((a, c) => a + (Number(c[k]) || 0), 0);
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">Bias desk</div><h2>Bias analysis and AI comparison</h2>
+      <div class="head"><div><div class="kicker">Bias desk</div><h1>Bias analysis and AI comparison</h1>
       <p class="lede">The same question went to each tool under the same word limit. Six bias flags are recorded per answer, then a balanced answer is written from cited research.</p></div>
       <div data-style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="new-bias">Add bias entry</button><button class="btn primary" id="new-cmp">Add AI comparison</button><button class="btn" id="csv-bias">Export bias CSV</button></div></div>
       ${qs.map((q) => {
@@ -613,7 +613,7 @@
   /* Method */
   function renderMethod() {
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">Standards desk</div><h2>How a claim is checked</h2>
+      <div class="head"><div><div class="kicker">Standards desk</div><h1>How a claim is checked</h1>
       <p class="lede">The verdict says what the evidence shows. The score says how strong that evidence is. They are separate on purpose.</p></div></div>
       <div class="panel flow" data-style="margin-bottom:18px"><img src="assets/verification-workflow.svg" alt="Workflow: a claim is submitted, given an ID and a risk level, investigated, scored and classified. High-risk claims pass an extra gate before the dashboard updates." data-style="width:100%;height:auto"></div>
       <div class="two">
@@ -633,7 +633,7 @@
     const names = { claims: 'claims.csv', news: 'news.csv', sources: 'sources.csv', bias: 'bias.csv', comparisons: 'ai_comparison.csv' };
     const keys = Object.keys(S.responses).sort();
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">Data desk</div><h2>Records and archive</h2>
+      <div class="head"><div><div class="kicker">Data desk</div><h1>Records and archive</h1>
       <p class="lede">This prototype keeps its database in this browser. Records can be exported, restored, or reset to the original investigation data.</p></div></div>
       <div class="table-wrap" data-style="margin-bottom:14px"><table><thead><tr><th>Table</th><th class="num">Rows</th><th class="num">TEST rows</th><th></th></tr></thead><tbody>
       ${S.TABLES.map((t) => `<tr><td class="mono">${t}</td><td class="num" data-rows="${t}">${S.all(t).length}</td><td class="num">${S.all(t).filter((r) => r.is_test).length}</td><td><button class="btn small-btn" data-csv="${t}">Export ${names[t]}</button></td></tr>`).join('')}
@@ -654,7 +654,7 @@
     document.getElementById('d-import').addEventListener('change', async (e) => {
       const f = e.target.files[0];
       if (!f) return;
-      try { S.importJson(await f.text()); toast('Backup restored'); render(); } catch (err) { toast(err.message); }
+      try { const { setPending: n } = S.importJson(await f.text()); toast(n ? `Backup restored. ${n} ML Check ${n === 1 ? 'claim' : 'claims'} had a verdict without a person or evidence, so the status is Pending.` : 'Backup restored'); render(); } catch (err) { toast(err.message); }
     });
     document.getElementById('d-purge').addEventListener('click', () => { toast(`${S.purgeTestRows()} TEST rows removed`); render(); });
     document.getElementById('d-reset').addEventListener('click', (e) => {
@@ -676,7 +676,7 @@
     const fab = S.all('sources').filter((x) => x.citation_status === 'Fabricated source').length;
     const stat = (n, label, note) => `<div class="kpi"><div class="big">${n}</div><div class="lbl">${label}</div>${note ? `<div class="sub">${note}</div>` : ''}</div>`;
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">About</div><h2>How Jachai is built</h2>
+      <div class="head"><div><div class="kicker">About</div><h1>How Jachai is built</h1>
       <p class="lede">Jachai (<span lang="bn" class="bn-inline">যাচাই</span>, &ldquo;to verify&rdquo;) is a fact-checking workspace. An AI gives a fast first opinion on a news claim. A person checks real sources and makes the final call.</p></div>
       <a class="btn primary" href="#/analyzer">Try the AI Analyzer</a></div>
 
@@ -720,7 +720,7 @@
       <div class="kpis about-stats">
         ${stat(24, 'Playwright browser tests', 'Chromium, Edge and WebKit')}
         ${stat(91, 'Postman assertions', 'across 15 API requests')}
-        ${stat(107, 'Automated tests', '74 for the server and 33 for the ML Check, no real AI calls')}
+        ${stat(111, 'Automated tests', '74 for the server and 37 for the ML Check, no real AI calls')}
         ${stat(17, 'Analyzer cases', 'Bangla, prompt injection, errors, limits')}
       </div>
       <p class="small muted">Also load-tested with k6 (up to 200 virtual users on a local copy) and scanned with OWASP ZAP. The missing security headers that ZAP reported were then added.</p>
@@ -784,7 +784,7 @@
   }
   function renderAnalyzer() {
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">AI desk &middot; Gemini API</div><h2>AI Claim Analyzer</h2>
+      <div class="head"><div><div class="kicker">AI desk &middot; Gemini API</div><h1>AI Claim Analyzer</h1>
       <p class="lede">Paste a news claim or headline. Gemini gives a first-pass label (Real, Fake or Suspicious) with its reasons and what to check. A human reviewer still makes the final call.</p></div></div>
       <p class="ai-note"><b>AI suggestion, not a verdict.</b> The confidence number is the model's own estimate, not the chance that the claim is true. The model cannot browse the web and may be out of date.</p>
       ${PRIVACY_NOTE}
@@ -982,7 +982,7 @@
 
   function renderRag() {
     view.innerHTML = `
-      <div class="head"><div><div class="kicker">AI desk &middot; RAG</div><h2>RAG Evidence Checker</h2>
+      <div class="head"><div><div class="kicker">AI desk &middot; RAG</div><h1>RAG Evidence Checker</h1>
       <p class="lede">Retrieval-Augmented Generation: the claim is matched against Jachai's own knowledge base first, and Gemini may answer only from the documents it is given. Every source it uses is shown below, with a link.</p></div></div>
       <p class="ai-note"><b>Grounded, but still a suggestion.</b> The answer is only as good as the knowledge base. If no document is close enough, the checker says so and shows the normal AI's opinion separately, clearly marked as having no source. A human reviewer still makes the final call.</p>
       ${PRIVACY_NOTE}
@@ -1132,7 +1132,7 @@
   document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); view.focus(); });
   // SQA BUG-19: an unknown address shows a "page not found" view instead of the Dashboard.
   function renderNotFound() {
-    view.innerHTML = `<div class="head"><div><div class="kicker">Page not found</div><h2>There is no page at this address</h2>
+    view.innerHTML = `<div class="head"><div><div class="kicker">Page not found</div><h1>There is no page at this address</h1>
       <p class="lede">The link may be old or mistyped. Choose a section from the menu, or go back to the dashboard.</p></div></div>
       <p><a class="btn primary" href="#/dashboard">Open the dashboard</a></p>`;
   }
@@ -1152,6 +1152,16 @@
     }
     window.scrollTo(0, 0);
   }
+  // Week 13 SQA: a table that scrolls sideways can also be scrolled with the keyboard.
+  function reachTables() {
+    view.querySelectorAll('.table-wrap').forEach((w) => {
+      const need = w.scrollWidth > w.clientWidth + 1 && !w.querySelector('a, button, input, select, [tabindex]');
+      if (need && !w.hasAttribute('tabindex')) { w.tabIndex = 0; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Table, scroll sideways to see more'); }
+      else if (!need && w.getAttribute('role') === 'group') ['tabindex', 'role', 'aria-label'].forEach((x) => w.removeAttribute(x));
+    });
+  }
+  new MutationObserver(reachTables).observe(view, { childList: true, subtree: true });
+  window.addEventListener('resize', reachTables);
   // SQA BUG-09: when another tab saves, this tab shows the new data too.
   S.onExternalChange(() => { if (!document.querySelector('.drawer')) render(); toast('Updated with changes from another tab'); });
   window.addEventListener('hashchange', () => { closeDrawer(); if (side.classList.contains('open')) setMenu(false); render(); });

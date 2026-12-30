@@ -198,8 +198,12 @@
       }
       parsed.seedVersion = seed.meta.seedVersion;
       parsed.audit = parsed.audit || [];
+      // Week 13 SQA: a claim from the ML Check with a verdict but no person or evidence goes back to Pending. The rest of the file is kept.
+      let setPending = 0;
+      parsed.claims.forEach((c) => { if (c.origin === ML_ORIGIN && gate(c, c.status).length) { c.status = 'Pending'; setPending++; } });
       db = parsed;
       save();
+      return { setPending };
     },
     toCsv(table) {
       const rows = db[table];
