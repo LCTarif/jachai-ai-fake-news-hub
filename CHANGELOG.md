@@ -12,7 +12,7 @@ ML-based fake news detection (Week 13). Built on the branch `week13-ml`.
 - A history of checks with its own storage key (`jachai:v1:ml-history`), CSV and JSON export, and a flag for repeated texts.
 - A performance page with the test results, confusion matrices, common errors and agreement with human reviews.
 - `tests/ml-parity.test.mjs` (275 texts, same answers as the Python model) and `tests/ml-check.test.mjs` (36 tests).
-- The second version of the models, trained without the names of parties, leaders and religious groups. Swapping such a name no longer moves the score.
+- The second version of the models, trained without the names of parties, leaders and religious groups. Swapping such a name moves the score by less than 0.5 points.
 - An Experimental mark on every English answer, and the result on 200 new claims on the performance page.
 
 ### Changed
