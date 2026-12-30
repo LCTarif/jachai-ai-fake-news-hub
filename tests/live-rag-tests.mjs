@@ -17,7 +17,7 @@ const PAUSE = 13000; // ms between Gemini-using requests (keeps the site's own 6
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const post = async (path, body, headers = {}) => {
   const t = Date.now();
-  const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: new URL(BASE).origin, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
   const d = await res.json().catch(() => ({}));
   return { status: res.status, d, ms: Date.now() - t };
 };
@@ -86,14 +86,14 @@ await sleep(61000); // fresh minute for the rate-limit test
 // ---------- Part A3: API failures, using the real handler with the real Gemini API ----------
 {
   const bad = createHandler({ env: { GEMINI_API_KEY: 'invalid-key-for-testing' } });
-  const res = await bad(new Request('http://127.0.0.1/api/rag-check', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.9.9.1' }, body: JSON.stringify({ claim: 'Drinking lemon water cures dengue within three days.' }) }));
+  const res = await bad(new Request('http://127.0.0.1/api/rag-check', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1', 'x-forwarded-for': '10.9.9.1' }, body: JSON.stringify({ claim: 'Drinking lemon water cures dengue within three days.' }) }));
   const d = await res.json();
   log({ id: 'TC20', group: 'Error handling (API key error)', claim: 'valid claim, wrong API key', expected: '502 KEY_INVALID or KEY_REJECTED, no answer call', got: `${res.status} ${d.code}`, pass: res.status === 502 && /KEY_/.test(d.code), detail: d.error, response: d });
   await sleep(PAUSE);
   // Embedding service "down": the embedding call fails, generation uses the real API
   const outage = createHandler({ fetchImpl: (url, opts) => (url.includes('embedContent') ? Promise.reject(new TypeError('fetch failed')) : fetch(url, opts)) });
   const t0 = Date.now();
-  const res2 = await outage(new Request('http://127.0.0.1/api/rag-check', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.9.9.2' }, body: JSON.stringify({ claim: 'Scientists have predicted that a major earthquake will hit Dhaka next Friday.' }) }));
+  const res2 = await outage(new Request('http://127.0.0.1/api/rag-check', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1', 'x-forwarded-for': '10.9.9.2' }, body: JSON.stringify({ claim: 'Scientists have predicted that a major earthquake will hit Dhaka next Friday.' }) }));
   const d2 = await res2.json();
   const cited = (d2.retrieved || []).filter((r) => r.cited).map((r) => r.doc_id);
   log({ id: 'TC21', group: 'Error handling (embedding API down)', claim: 'Scientists have predicted that a major earthquake will hit Dhaka next Friday.', expected: 'Keyword fallback still retrieves KB-S02 and answers', got: `${res2.status} ${d2.mode} ${d2.result?.label} cited ${cited.join(',')}`, pass: res2.status === 200 && d2.mode === 'keyword-fallback' && cited.includes('KB-S02'), detail: `fallback reason: ${d2.fallback_reason}; ${Date.now() - t0} ms`, response: d2 });

@@ -20,7 +20,7 @@ const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 let AI = { label: 'Fake', confidence: 95, summary: 's', reasons: ['r'], red_flags: [], evidence_to_check: ['WHO fact sheets'], category: 'Health & Education' };
 const sent = [];
 globalThis.fetch = async (url, init) => { sent.push(JSON.parse(init.body)); return resp({ candidates: [{ content: { parts: [{ text: JSON.stringify(AI) }] }, finishReason: 'STOP' }] }); };
-const post = (body, headers = {}) => new Request('https://jachai.example/api/x', { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+const post = (body, headers = {}) => new Request('https://jachai.example/api/x', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://jachai.example', ...headers }, body: JSON.stringify(body) });
 
 const results = [];
 async function check(id, what, fn) {

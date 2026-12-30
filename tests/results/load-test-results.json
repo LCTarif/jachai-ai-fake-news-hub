@@ -1,0 +1,211 @@
+{
+  "note": "Local computer, simulated Gemini. Not a measurement of Vercel or of the real Gemini quota.",
+  "computer": {
+    "node": "v24.22.1",
+    "processor": "AMD Ryzen 7 5700U with Radeon Graphics",
+    "threads": 16,
+    "memory_gb": 7
+  },
+  "tests": [
+    {
+      "id": "L1",
+      "what": "10 users press Analyse at the same moment",
+      "users": 10,
+      "requests": 10,
+      "result": {
+        "answered": 10
+      },
+      "answered_s": {
+        "half_within": 1.47,
+        "p95_within": 2.02,
+        "slowest": 2.02
+      },
+      "gemini_calls": 10,
+      "gemini_refused": 0,
+      "server_memory_mb": 54
+    },
+    {
+      "id": "L2",
+      "what": "50 users press Analyse at the same moment",
+      "users": 50,
+      "requests": 50,
+      "result": {
+        "answered": 50
+      },
+      "answered_s": {
+        "half_within": 1.58,
+        "p95_within": 2.01,
+        "slowest": 2.14
+      },
+      "gemini_calls": 50,
+      "gemini_refused": 0,
+      "server_memory_mb": 62
+    },
+    {
+      "id": "L3",
+      "what": "100 users press Analyse at the same moment",
+      "users": 100,
+      "requests": 100,
+      "result": {
+        "answered": 100
+      },
+      "answered_s": {
+        "half_within": 1.68,
+        "p95_within": 2.1,
+        "slowest": 2.16
+      },
+      "gemini_calls": 100,
+      "gemini_refused": 0,
+      "server_memory_mb": 65
+    },
+    {
+      "id": "L4",
+      "what": "200 users press Analyse at the same moment",
+      "users": 200,
+      "requests": 200,
+      "result": {
+        "answered": 200
+      },
+      "answered_s": {
+        "half_within": 1.62,
+        "p95_within": 2.15,
+        "slowest": 2.22
+      },
+      "gemini_calls": 200,
+      "gemini_refused": 0,
+      "server_memory_mb": 72
+    },
+    {
+      "id": "L5",
+      "what": "100 users use the RAG checker at the same moment",
+      "users": 100,
+      "requests": 100,
+      "result": {
+        "answered": 100
+      },
+      "answered_from_a_document": 100,
+      "answered_s": {
+        "half_within": 1.86,
+        "p95_within": 2.42,
+        "slowest": 2.53
+      },
+      "gemini_calls": 200,
+      "gemini_refused": 0,
+      "server_memory_mb": 73
+    },
+    {
+      "id": "L6",
+      "what": "400 users: more than the daily limit of 300 for one server copy",
+      "users": 400,
+      "requests": 400,
+      "result": {
+        "answered": 300,
+        "SITE_DAILY_CAP": 100
+      },
+      "answered_s": {
+        "half_within": 1.73,
+        "p95_within": 2.26,
+        "slowest": 2.3
+      },
+      "gemini_calls": 300,
+      "gemini_refused": 0,
+      "server_memory_mb": 82
+    },
+    {
+      "id": "L7",
+      "what": "One visitor sends 30 requests at the same moment",
+      "users": 1,
+      "requests": 30,
+      "result": {
+        "answered": 5,
+        "SITE_LIMIT": 25
+      },
+      "answered_s": {
+        "half_within": 1.62,
+        "p95_within": 2.02,
+        "slowest": 2.02
+      },
+      "gemini_calls": 5,
+      "gemini_refused": 0,
+      "server_memory_mb": 61
+    },
+    {
+      "id": "L8",
+      "what": "50 users, but the simulated Gemini accepts only 15 calls a minute",
+      "users": 50,
+      "requests": 50,
+      "result": {
+        "answered": 15,
+        "RATE_LIMIT": 35
+      },
+      "answered_s": {
+        "half_within": 1.46,
+        "p95_within": 2.03,
+        "slowest": 2.03
+      },
+      "gemini_calls": 50,
+      "gemini_refused": 35,
+      "server_memory_mb": 63
+    },
+    {
+      "id": "L9",
+      "what": "50 users send the same claim at the same moment, then 50 more",
+      "users": 100,
+      "requests": 100,
+      "result": {
+        "answered": 100
+      },
+      "answered_s": {
+        "half_within": 0.02,
+        "p95_within": 2.04,
+        "slowest": 2.12
+      },
+      "gemini_calls": 50,
+      "gemini_refused": 0,
+      "server_memory_mb": 65
+    },
+    {
+      "id": "L10",
+      "what": "100 users open the site at the same moment (11 files each)",
+      "users": 100,
+      "requests": 100,
+      "result": {
+        "answered": 100
+      },
+      "answered_s": {
+        "half_within": 0.66,
+        "p95_within": 0.8,
+        "slowest": 0.82
+      },
+      "gemini_calls": 0,
+      "gemini_refused": 0,
+      "server_memory_mb": 133
+    }
+  ],
+  "checks": [
+    {
+      "check": "10, 50, 100 and 200 users all get an answer",
+      "pass": true
+    },
+    {
+      "check": "100 RAG users all get an answer from a document (search and answer step)",
+      "pass": true
+    },
+    {
+      "check": "The daily limit holds: 300 answers, 100 clear refusals",
+      "pass": true
+    },
+    {
+      "check": "One visitor gets 5 answers, 25 are refused",
+      "pass": true
+    },
+    {
+      "check": "A full Gemini quota gives a clear message, never a hanging page",
+      "pass": true
+    },
+    {
+      "check": "Every page file arrives for 100 users",
+      "pass": true
+    }
+  ]
+}

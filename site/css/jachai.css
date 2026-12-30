@@ -1,4 +1,11 @@
 /* Jachai: clean light workspace. White sidebar, deep green brand, soft cards, status pills. */
+/* Fonts come from this site, so no other company sees who visits (Week 12 R-14). Licence files are next to the fonts. */
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400 600; font-display: swap; src: url(../assets/fonts/ibm-plex-sans-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 600 800; font-display: swap; src: url(../assets/fonts/plus-jakarta-sans-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap; src: url(../assets/fonts/ibm-plex-mono-500-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-display: swap; src: url(../assets/fonts/ibm-plex-mono-600-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Hind Siliguri"; font-weight: 600; font-display: swap; src: url(../assets/fonts/hind-siliguri-600-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Hind Siliguri"; font-weight: 600; font-display: swap; src: url(../assets/fonts/hind-siliguri-600-bengali.woff2) format("woff2"); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1; }
 :root {
   --bg: #f5f5f2;
   --paper: #f5f5f2;
@@ -243,6 +250,12 @@ details > summary { cursor: pointer; font: 600 .9rem var(--sans); min-height: 28
 .ai-card { border-top: 4px solid var(--c, var(--ink)); }
 .ai-top { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: #fafaf8; border: 1px solid var(--rule); }
 .ai-label { font: 800 1rem var(--display); text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--c); padding: 7px 16px; border-radius: 8px; display: inline-block; }
+.unchecked { font: 700 .78rem/1.2 var(--sans); color: #7c4a03; background: #fff8eb; border: 1.5px dashed #b45309; border-radius: 8px; padding: 7px 10px; }
+.unchecked.ok { color: #14532d; background: #e8f2ec; border: 1.5px solid #166534; }
+[data-theme="dark"] .unchecked { color: #fcd34d; background: #2e2410; border-color: #d97706; }
+[data-theme="dark"] .unchecked.ok { color: #86efac; background: #14281c; border-color: #22c55e; }
+.quick-last { flex-wrap: wrap; }
+.quick-last .meter { min-width: 60px; }
 .ai-conf { flex: 1 1 220px; min-width: 0; }
 .ai-bar { height: 8px; background: #eceee9; border-radius: 99px; margin-top: 6px; overflow: hidden; }
 .ai-bar span { display: block; height: 100%; border-radius: 99px; }

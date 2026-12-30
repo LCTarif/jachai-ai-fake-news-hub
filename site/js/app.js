@@ -205,7 +205,7 @@
           <textarea id="dash-claim" maxlength="1500" placeholder="Example: Hot lemon water cures dengue fever in three days." aria-describedby="dash-count">${esc(dashDraft)}</textarea>
           <div class="small muted counter" id="dash-count" aria-live="polite"></div>
           <div class="quick-row"><button class="btn primary" id="dash-go" type="button">Analyse with AI &rarr;</button>${AI_SAMPLES.map((x, i) => `<button type="button" class="btn small-btn sample-chip" data-dsample="${i}" title="${esc(x)}">${esc(AI_SAMPLE_NAMES[i])}</button>`).join('')}</div>
-          ${last ? `<div class="quick-last ${esc(last.label)}"><span class="ai-tag" data-style="--c:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}">${esc(last.label)}</span><span class="meter"><span data-style="width:${Number(last.conf) || 0}%;background:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}"></span></span><b data-style="color:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}">${esc(last.conf)}</b></div><p class="small muted" data-style="margin:8px 0 0">Last check: &ldquo;${esc(last.claim)}&rdquo;</p>` : `<ol class="steps"><li><b>Paste a claim</b>A headline or one sentence you saw online.</li><li><b>AI first opinion</b>Real, Fake or Suspicious, with reasons and red flags.</li><li><b>Human decides</b>A reviewer checks real sources and sets the verdict.</li></ol>`}
+          ${last ? `<div class="quick-last ${esc(last.label)}"><span class="ai-tag" data-style="--c:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}">${esc(last.label)}</span>${UNCHECKED}<span class="meter"><span data-style="width:${Number(last.conf) || 0}%;background:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}"></span></span><b data-style="color:${AI_LABEL_COLOR[last.label] || 'var(--ink)'}">${esc(last.conf)}</b></div><p class="small muted" data-style="margin:8px 0 0">Last check: &ldquo;${esc(last.claim)}&rdquo;</p>` : `<ol class="steps"><li><b>Paste a claim</b>A headline or one sentence you saw online.</li><li><b>AI first opinion</b>Real, Fake or Suspicious, with reasons and red flags.</li><li><b>Human decides</b>A reviewer checks real sources and sets the verdict.</li></ol>`}
         </section>
         ${panel('status', 'c5', 'Verdict share', 'Investigated claims by verdict.', { head: ['Verdict', 'Claims'], body: statusRows.map((r) => [r.label, r.value]) })}
         <section class="panel c12" aria-labelledby="h-latest">
@@ -300,6 +300,8 @@
     document.getElementById('csv-claims').addEventListener('click', () => download('claims.csv', S.toCsv('claims')));
   }
   // SQA BUG-15: the form starts empty, then remembers the visitor's own name in this browser.
+  // Week 12 R-09: the saved name goes away with a reset.
+  const forgetName = () => { try { localStorage.removeItem('jachai:name'); } catch (e) { /* storage blocked */ } };
   const savedName = () => { try { return localStorage.getItem('jachai:name') || ''; } catch (e) { return ''; } };
   function newClaim() {
     openDrawer(`<div class="drawer-top"><h3>File a new claim</h3><button class="btn small-btn" data-close>Close</button></div>
@@ -643,7 +645,9 @@
         <label class="btn file-btn" for="d-import">Import backup<input id="d-import" class="file-hidden" type="file" accept="application/json"></label>
         <button class="btn" id="d-purge">Remove TEST rows (${S.testRowCount()})</button>
         <button class="btn danger" id="d-reset">Reset to original data</button>
+        <button class="btn danger" id="d-forget">Delete all my data here</button>
       </div>
+      <p class="small muted" data-style="margin:-12px 0 22px">Everything stays in this browser as plain text, so the next person on this computer can read it. <b>Reset</b> brings back the original claims and forgets your name. <b>Delete all my data here</b> also clears the ML history and the last answers. Export a backup first if you need your work.</p>
       ${S.isMemoryOnly() ? '<p class="guard">Browser storage is blocked here, so changes last only until this page reloads.</p>' : ''}
       <section><h3 data-style="font-size:1.4rem">Prompt and response archive</h3>
         <p class="small muted">${keys.length} unedited AI responses collected during the research, kept exactly as each tool wrote them.</p>
@@ -658,9 +662,14 @@
     });
     document.getElementById('d-purge').addEventListener('click', () => { toast(`${S.purgeTestRows()} TEST rows removed`); render(); });
     document.getElementById('d-reset').addEventListener('click', (e) => {
-      if (e.target.dataset.armed) { S.reset(); toast('Database reset to the original data'); render(); return; }
+      if (e.target.dataset.armed) { S.reset(); forgetName(); toast('Database reset to the original data'); render(); return; }
       e.target.dataset.armed = '1';
       e.target.textContent = 'Press again to confirm reset';
+    });
+    document.getElementById('d-forget').addEventListener('click', (e) => {
+      if (!e.target.dataset.armed) { e.target.dataset.armed = '1'; e.target.textContent = 'Press again to delete everything'; return; }
+      S.reset(); forgetName(); ragKeep(null); window.MlHistory.clear(); aiHistory.length = 0; pendingClaim = ''; dashDraft = ''; window.JachaiMl.forget();
+      toast('Your data in this browser is deleted'); render();
     });
     const paint = () => {
       const r = S.responses[document.getElementById('d-resp').value];
@@ -749,6 +758,8 @@
   // Week 12 R-07: tell visitors where their text goes; the server also hides phone numbers, emails and ID numbers.
   const PRIVACY_NOTE = '<p class="ai-note privacy-note"><b>Privacy:</b> do not type personal information. Claims are sent to Google Gemini (free tier), where Google may use them and human reviewers may read them. Phone numbers, emails and ID numbers are hidden automatically before sending.</p>';
   const maskedNote = (d) => (d.masked && d.masked.length ? `<p class="small muted">Hidden before sending to the AI: ${esc([...new Set(d.masked)].map((m) => `${d.masked.filter((x) => x === m).length} ${m}`).join(', '))}.</p>` : '');
+  // Beside every AI label, so a cropped screenshot still says it (Week 13, sharing risk).
+  const UNCHECKED = '<span class="unchecked">Not checked by a person</span>';
   const AI_LABEL_COLOR = { Real: '#15803d', Fake: '#b91c1c', Suspicious: '#d97706' };
   const AI_SAMPLES = [
     'Bangladesh gained independence in 1971.',
@@ -766,7 +777,7 @@
     const color = AI_LABEL_COLOR[r.label] || 'var(--ink)';
     return `<article class="panel ai-card" data-style="--c:${color}" aria-live="polite">
       <div class="ai-top">
-        <span class="ai-label" data-style="--c:${color}">${esc(r.label)}</span>
+        <span class="ai-label" data-style="--c:${color}">${esc(r.label)}</span>${UNCHECKED}
         <div class="ai-conf"><div class="small"><b>AI confidence: ${r.confidence}/100</b> <span class="muted">(${esc(r.band)})</span></div>
           <div class="ai-bar" role="img" aria-label="Confidence ${r.confidence} out of 100"><span data-style="width:${r.confidence}%;background:${color}"></span></div></div>
       </div>
@@ -928,7 +939,7 @@
     const color = d.grounded ? (AI_LABEL_COLOR[r.label] || 'var(--ink)') : '#64748b';
     return `<article class="panel ai-card" data-style="--c:${color}" aria-live="polite">
       <div class="ai-top">
-        <span class="ai-label" data-style="--c:${color}">${d.grounded ? esc(r.label) : 'Not in knowledge base'}</span>
+        <span class="ai-label" data-style="--c:${color}">${d.grounded ? esc(r.label) : 'Not in knowledge base'}</span>${d.grounded ? UNCHECKED : ''}
         <div class="ai-conf"><div class="small"><b>${d.grounded ? `Evidence strength: ${r.confidence}/100` : 'No relevant document found'}</b> ${d.grounded ? `<span class="muted">(${esc(r.band)})</span>` : ''}</div>
           ${d.grounded ? `<div class="ai-bar" role="img" aria-label="Evidence strength ${r.confidence} out of 100"><span data-style="width:${r.confidence}%;background:${color}"></span></div>` : ''}</div>
       </div>
@@ -956,7 +967,7 @@
     const r = n.result;
     const color = AI_LABEL_COLOR[r.label] || 'var(--ink)';
     return `<section class="panel rag-opinion" aria-live="polite">${head}
-      <div class="ai-top"><span class="ai-label" data-style="--c:${color}">${esc(r.label)}</span><span class="rag-badge off">Unsourced opinion</span><span class="small muted">model's own guess ${r.confidence}/100</span></div>
+      <div class="ai-top"><span class="ai-label" data-style="--c:${color}">${esc(r.label)}</span>${UNCHECKED}<span class="rag-badge off">Unsourced opinion</span><span class="small muted">model's own guess ${r.confidence}/100</span></div>
       <p data-style="margin:10px 0 6px">${esc(r.summary)}</p>
       ${r.reasons && r.reasons.length ? `<ul class="ai-list">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${r.evidence_to_check && r.evidence_to_check.length ? `<p class="small" data-style="margin:6px 0 0"><b>Where to check:</b> ${esc(r.evidence_to_check.join('; '))}</p>` : ''}
@@ -1079,7 +1090,7 @@
 
   /* ML Check (Week 13): the page lives in ml-check.js and borrows these helpers */
   function renderMl() {
-    window.JachaiMl.render(view, { esc, toast, download, stamp, openClaim, openDrawer, closeDrawer, savedName, aiColor: AI_LABEL_COLOR, AI_ENDPOINT, RAG_ENDPOINT });
+    window.JachaiMl.render(view, { esc, toast, download, stamp, openClaim, openDrawer, closeDrawer, savedName, aiColor: AI_LABEL_COLOR, UNCHECKED, AI_ENDPOINT, RAG_ENDPOINT });
   }
 
   /* Router */

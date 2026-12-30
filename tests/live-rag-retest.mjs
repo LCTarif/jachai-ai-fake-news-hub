@@ -28,7 +28,7 @@ await sleep(13000);
 const outage = createHandler({ fetchImpl: (url, opts) => (url.includes('embedContent') ? Promise.reject(new TypeError('fetch failed')) : fetch(url, opts)) });
 let ip = 20;
 const viaFallback = async (id, claim, expectGrounded, expectDoc) => {
-  const res = await outage(new Request('http://127.0.0.1/api/rag-check', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': `10.9.9.${ip++}` }, body: JSON.stringify({ claim }) }));
+  const res = await outage(new Request('http://127.0.0.1/api/rag-check', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1', 'x-forwarded-for': `10.9.9.${ip++}` }, body: JSON.stringify({ claim }) }));
   const d = await res.json();
   const pass = res.status === 200 && d.mode === 'keyword-fallback' && (expectGrounded ? d.grounded && cited(d).includes(expectDoc) : d.grounded === false && d.api_calls === 1);
   rows.push({

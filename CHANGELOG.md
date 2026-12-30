@@ -2,6 +2,27 @@
 
 All notable changes to Jachai. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.5.0] - 2026-12-31
+
+Security and feedback round.
+
+### Added
+- "Not checked by a person" beside every AI label, so a cropped screenshot still says it. After a human review, the ML Check shows "Reviewed by a person" instead.
+- "Delete all my data here" on the Data desk.
+- `npm run check`: looks for keys in the files and in all old commits, for npm packages and for code from other websites. It runs in GitHub Actions.
+- `npm run load`: up to 400 users at the same moment on a local copy with a simulated Gemini.
+- One visitor limit shared by all server copies. It is off until a Redis address is set.
+- `tests/week13-hardening.test.mjs` (15 tests).
+
+### Changed
+- The AI endpoints refuse a request without an `Origin` header (risk R-03).
+- The fonts come from this site, and the security header allows no other website (risk R-14).
+
+### Fixed
+- Reset also forgets the saved name (risk R-09).
+
+The models, the test results of the models, the database key, `seedVersion` and the backup format did not change.
+
 ## [2.4.0] - 2026-12-30
 
 ML-based fake news detection (Week 13).

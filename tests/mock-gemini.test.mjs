@@ -16,7 +16,7 @@ const CLAIM = 'NASA confirmed that the Padma Bridge can be seen with the naked e
 const ok = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: { 'Content-Type': 'application/json' } });
 const err = (status, message) => new Response(JSON.stringify({ error: { code: status, message } }), { status, headers: { 'Content-Type': 'application/json' } });
 const answer = (text, finishReason = 'STOP') => ok({ candidates: [{ content: { parts: [{ text }] }, finishReason }], modelVersion: 'mock' });
-const post = (body, method = 'POST') => new Request('http://local/api/analyze-claim', { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : body });
+const post = (body, method = 'POST') => new Request('http://local/api/analyze-claim', { method, headers: { 'Content-Type': 'application/json', Origin: 'http://local' }, body: method === 'GET' ? undefined : body });
 
 const cases = [
   // [id, what, request, fake Gemini, expected status, expected code]

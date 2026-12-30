@@ -13,7 +13,7 @@ import {
   TOP_K, MIN_SCORE, KEYWORD_MIN_SCORE, GREY_MIN, vectorSearch, keywordSearch, selectContext, SYSTEM_PROMPT, RESPONSE_SCHEMA,
   buildUserPrompt, cleanClaim, checkRagAnswer, greyZoneContext,
 } from '../rag/rag-core.mjs';
-import { json, checkRequest, clientIp, createLimiter, createCache, hasText, maskPersonal } from '../lib/guard.mjs';
+import { json, checkRequest, clientIp, createLimiter, createSharedLimiter, createCache, hasText, maskPersonal } from '../lib/guard.mjs';
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const GEN_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -61,7 +61,9 @@ const show = (r, i, used) => ({
 
 /** Factory so tests can pass a small store and a fake fetch. */
 export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetch(...a), env = process.env } = {}) {
-  const limit = createLimiter({ perMinute: PER_MINUTE, perDay: PER_DAY, dailyCap: DAILY_CAP });
+  const limits = { perMinute: PER_MINUTE, perDay: PER_DAY, dailyCap: DAILY_CAP };
+  const limit = createLimiter(limits);
+  const sharedLimit = createSharedLimiter({ name: 'rag', ...limits, env });
   const cache = createCache({ ttlMs: Number(env.RAG_CACHE_MS ?? 3600000) });
   return async function handler(req) {
     // SQA BUG-26: an Origin such as "null" is refused with 403 instead of crashing the function.
@@ -86,7 +88,8 @@ export function createHandler({ getStore = loadStore, fetchImpl = (...a) => fetc
     const cached = cache.get(claim);
     if (cached) return json(200, { ...cached, cached: true });
     // SQA BUG-27: the limit is counted only after the input checks, so refused claims are free.
-    const limited = limit(clientIp(req));
+    const ip = clientIp(req);
+    const limited = limit(ip) || await sharedLimit(ip);
     if (limited) return json(429, { ok: false, ...limited });
 
     const store = await getStore();

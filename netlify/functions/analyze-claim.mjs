@@ -9,7 +9,7 @@
  * returning a Response). dev-server.mjs runs the same handler locally.
  */
 
-import { json, checkRequest, clientIp, createLimiter, createCache, stripInvisible, hasText, maskPersonal } from '../lib/guard.mjs';
+import { json, checkRequest, clientIp, createLimiter, createSharedLimiter, createCache, stripInvisible, hasText, maskPersonal } from '../lib/guard.mjs';
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
@@ -53,11 +53,13 @@ const RESPONSE_SCHEMA = {
 };
 
 // SQA BUG-01: per-visitor limits, a daily cap on real Gemini calls and a one-hour answer cache.
-const limit = createLimiter({
+const LIMITS = {
   perMinute: Number(process.env.ANALYZER_PER_MINUTE || 5),
   perDay: Number(process.env.ANALYZER_PER_DAY || 50),
   dailyCap: Number(process.env.ANALYZER_DAILY_CAP || 300),
-});
+};
+const limit = createLimiter(LIMITS);
+const sharedLimit = createSharedLimiter({ name: 'analyzer', ...LIMITS });
 const cache = createCache({ ttlMs: Number(process.env.ANALYZER_CACHE_MS ?? 3600000) });
 
 /** Removes the prompt's own tags so a claim cannot close or fake them (SQA BUG-02), and invisible characters (Week 12 R-08). */
@@ -144,7 +146,8 @@ export default async function handler(req) {
 
   const cached = cache.get(claim);
   if (cached) return json(200, { ...cached, cached: true, latency_ms: 0 });
-  const limited = limit(clientIp(req));
+  const ip = clientIp(req);
+  const limited = limit(ip) || await sharedLimit(ip);
   if (limited) return json(429, { ok: false, ...limited });
 
   const payload = {

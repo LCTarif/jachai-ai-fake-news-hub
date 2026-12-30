@@ -16,7 +16,7 @@
 <br><br>
 
 <a href="https://jachai-fact-check.vercel.app/"><img src="https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white" alt="Vercel"></a>
-<img src="https://img.shields.io/badge/tests-111_passing-15803d" alt="111 automated tests passing">
+<img src="https://img.shields.io/badge/tests-126_passing-15803d" alt="126 automated tests passing">
 <img src="https://img.shields.io/badge/OWASP_LLM_Top_10-assessed-b91c1c" alt="Assessed against the OWASP LLM Top 10">
 <a href="https://github.com/LCTarif/jachai-ai-fake-news-hub/actions/workflows/tests.yml"><img src="https://github.com/LCTarif/jachai-ai-fake-news-hub/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/Gemini_API-free_tier-4285F4?logo=googlegemini&logoColor=white" alt="Gemini API">
@@ -360,7 +360,10 @@ flowchart LR
 | SQA fixes: origin checks, visitor limits, cache, refused inputs | `tests/sqa-fixes.test.mjs` (part of `npm test`) | **13 / 13 passed** |
 | Week 12 security fixes: IP header, recent events, confidence cap, masking, invisible input | `tests/week12-fixes.test.mjs` (part of `npm test`) | **16 / 16 passed** |
 | ML Check: JavaScript against the Python model | `tests/ml-parity.test.mjs` (part of `npm test`) | **275 / 275 texts agree** |
-| ML Check: no automatic verdict, old data safe, warnings, history, export | `tests/ml-check.test.mjs` (part of `npm test`) | **32 / 32 passed** |
+| ML Check: no automatic verdict, old data safe, warnings, history, export | `tests/ml-check.test.mjs` (part of `npm test`) | **36 / 36 passed** |
+| Week 13 hardening: no request without an Origin, one shared limit, own fonts, reset, "Not checked by a person" | `tests/week13-hardening.test.mjs` (part of `npm test`) | **15 / 15 passed** |
+| Many users at once: up to 400 users at the same moment, on a local copy with a simulated Gemini | `tests/load/load-test.mjs` (`npm run load`) | 200 / 200 users answered; limits hold; see `tests/results/load-test-results.json` |
+| Keys, packages and outside code, in the files and in every old commit | `tools/safety-check.mjs` (`npm run check`), runs in GitHub Actions on every push | nothing found |
 | AI security assessment on the live site (privacy, prompt injection, unsafe output, API, data, human review) | Playwright + Node scripts, real free Gemini | 38 tests; 4 High risks found and fixed, see [SECURITY.md](SECURITY.md) |
 | Retrieval on the real knowledge base (21 queries, 4 with nothing relevant) | `tests/retrieval-eval.mjs` | right document first for 17 / 17; all 4 irrelevant queries stopped at the 0.65 threshold |
 | RAG end to end with the real free Gemini API | `tests/live-rag-tests.mjs` | see `tests/results/live-rag-results.json` |
@@ -370,7 +373,9 @@ flowchart LR
 | Repeat answers (same claim 3 times) | Live API | Same label 6 / 6 times; confidence moved 95–99 |
 
 ```bash
-npm test     # 111 tests, no API key and no network needed
+npm test     # 126 tests, no API key and no network needed
+npm run check # no key in any file, no npm package, no code from another website
+npm run load  # many users at once, on this computer with a simulated Gemini (20 s)
 ```
 
 The Postman collection is in [`postman/`](postman/). Import it, select the environment and put your own key in `GEMINI_API_KEY` in your private workspace.
@@ -419,7 +424,7 @@ npm run dev                   # open http://127.0.0.1:8888/#/analyzer
 
 **Netlify.** Import the repository in Netlify (`netlify.toml` sets `site/` and `netlify/functions/`), add `GEMINI_API_KEY` under **Project configuration → Environment variables**, then deploy.
 
-Optional settings: `GEMINI_MODEL` (backup `gemini-3.1-flash-lite`); visitor limits `ANALYZER_PER_MINUTE` (5), `ANALYZER_PER_DAY` (50), `ANALYZER_DAILY_CAP` (300), `RAG_PER_MINUTE` (6), `RAG_PER_DAY` (60), `RAG_DAILY_CAP` (300). The limits are kept in each running server instance, so they slow abuse a lot but cannot make a free quota fully abuse-proof.
+Optional settings: `GEMINI_MODEL` (backup `gemini-3.1-flash-lite`); visitor limits `ANALYZER_PER_MINUTE` (5), `ANALYZER_PER_DAY` (50), `ANALYZER_DAILY_CAP` (300), `RAG_PER_MINUTE` (6), `RAG_PER_DAY` (60), `RAG_DAILY_CAP` (300). The limits are kept in each running server instance, so they slow abuse a lot but cannot make a free quota fully abuse-proof. For one shared counter over all instances, make a free Redis database with a REST address (for example Upstash) and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. The visitor's IP is never stored there, only a keyed hash of it.
 
 ### SQA fixes (December 2026)
 
@@ -464,11 +469,14 @@ jachai-ai-fake-news-hub/
 │   ├── week12-fixes.test.mjs      16 tests for the Week 12 security fixes
 │   ├── ml-parity.test.mjs         275 texts: JavaScript against the Python model
 │   ├── ml-check.test.mjs          36 tests for the ML Check
+│   ├── week13-hardening.test.mjs  15 tests for the Week 13 security work
+│   ├── load/                      many users at once, local and with a simulated Gemini
 │   ├── retrieval-eval.mjs         retrieval quality on the real knowledge base
 │   └── live-rag-tests.mjs         end-to-end tests with the real free API
 ├── postman/                       collection (15 requests, 91 tests) + env template
 ├── docs/                          banner and screenshots for this README
 ├── .github/workflows/tests.yml    runs npm test on every push to main / redesign / vercel
+├── tools/safety-check.mjs         looks for keys, npm packages and outside code
 ├── dev-server.mjs                 local server, same headers as the live site
 ├── vercel.json · netlify.toml     hosting settings and security headers
 ├── package.json
@@ -485,8 +493,9 @@ jachai-ai-fake-news-hub/
 - **Three labels only:** an opinion ("X is the best food") ends up as *Suspicious*.
 - **Prototype storage:** the Claims desk saves data in the visitor's own browser.
 - **RAG knows only its knowledge base:** 89 documents. A claim outside it gets "Not in knowledge base" and a separate AI opinion clearly marked as having no source.
-- **Limits live in memory:** each serverless instance keeps its own per-visitor counter, so the limits slow abuse a lot but are not a hard guarantee.
-- **The ML Check reads style only.** It cannot check facts, dates or images, it is weak on short English claims, and political names move its score.
+- **Limits live in memory:** each serverless instance keeps its own per-visitor counter, so the limits slow abuse a lot but are not a hard guarantee. The code for one shared counter is ready and tested, but it is off until a Redis address is set.
+- **The free Gemini quota is the real ceiling.** The server handled 200 users at the same moment in a local test, but Gemini's free plan accepts far fewer calls a minute. Visitors above it see a clear "please wait" message.
+- **The ML Check reads style only.** It cannot check facts, dates or images, and it is weak on short English claims. A political name can still move its score a little (less than 0.5 points in our test).
 - **Confidence is capped at 85** on the analyzer, because it has no sources to show. Only the RAG checker, which cites documents, shows evidence strength above that.
 
 ## Roadmap
@@ -498,7 +507,7 @@ jachai-ai-fake-news-hub/
 - [ ] Grow the RAG knowledge base with more Bangladeshi and Bangla sources, and let a reviewer add a checked claim to it with one click
 - [ ] Hybrid search (keyword + vector scores together) measured on the 30 labelled claims
 - [ ] Refuse API requests that carry no `Origin` header, and rotate and restrict the API key ([SECURITY.md](SECURITY.md))
-- [ ] Self-host the fonts so no third party sees visitors' IP addresses
+- [x] Self-host the fonts so no third party sees visitors' IP addresses
 - [x] Per-visitor limits, origin check and answer cache (December 2026)
 - [x] Privacy notice and personal-data masking (December 2026)
 

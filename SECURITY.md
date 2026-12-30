@@ -48,10 +48,17 @@ The four High risks were fixed on **22 December 2026** and retested on the live 
 
 ## Known open items
 
-- Requests without an `Origin` header are still accepted (the visitor limits apply to them).
-- The visitor limits are kept in memory per serverless instance, so they slow abuse but are not a hard guarantee.
-- API key rotation and Google Cloud key restrictions are not recorded yet.
-- The page uses Google Fonts, so Google sees visitors' IP addresses.
+| Risk | State | What is left |
+|---|---|---|
+| R-03 Requests without an `Origin` header | Fixed in 2.5.0: refused with `403` | A script can still write a false `Origin` by hand. The visitor limits are the protection against that. |
+| Limits in memory per server copy | Code ready in 2.5.0, off by default | Set the two `UPSTASH_...` values to share one counter. Until then the limits slow abuse but are not a hard guarantee. |
+| R-09 Work saved as plain text in the browser | Reduced in 2.5.0: Reset forgets the name, and "Delete all my data here" clears everything | On a shared computer the next person can read the data until it is deleted. |
+| R-11 API key rotation and key restrictions | Open | The owner has to do this in Google AI Studio. |
+| R-14 Google Fonts saw visitors' IP addresses | Fixed in 2.5.0: fonts come from this site | Nothing. |
+
+## Automatic checks
+
+`npm run check` runs on every push. It fails when a file or an old commit has something that looks like a key, when an npm package is added without a clean audit, or when a page loads code from another website.
 
 ## If you deploy your own copy
 

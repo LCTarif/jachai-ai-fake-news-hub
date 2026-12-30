@@ -316,6 +316,11 @@
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
+              },
+              {
+                "key": "Origin",
+                "value": "{{jachaiBase}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -361,6 +366,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Origin",
+                "value": "{{jachaiBase}}",
                 "type": "text"
               }
             ],
@@ -408,6 +418,11 @@
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
+              },
+              {
+                "key": "Origin",
+                "value": "{{jachaiBase}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -453,6 +468,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Origin",
+                "value": "{{jachaiBase}}",
                 "type": "text"
               }
             ],
@@ -519,6 +539,11 @@
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
+              },
+              {
+                "key": "Origin",
+                "value": "{{jachaiBase}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -558,6 +583,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Origin",
+                "value": "{{jachaiBase}}",
                 "type": "text"
               }
             ],
@@ -609,6 +639,11 @@
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
+              },
+              {
+                "key": "Origin",
+                "value": "{{jachaiBase}}",
+                "type": "text"
               }
             ],
             "body": {
@@ -648,6 +683,11 @@
               {
                 "key": "Content-Type",
                 "value": "text/plain",
+                "type": "text"
+              },
+              {
+                "key": "Origin",
+                "value": "{{jachaiBase}}",
                 "type": "text"
               }
             ],

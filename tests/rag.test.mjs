@@ -27,7 +27,7 @@ const genWith = (obj) => json({ candidates: [{ content: { parts: [{ text: typeof
 const GOOD = { label: 'Fake', confidence: 92, answer: 'No medicine cures dengue, so lemon water cannot [S1].', reasons: ['WHO says there is no specific cure [S1]'], sources_used: ['S1'], missing_information: '' };
 
 let ipCounter = 0;
-const req = (body, { ct = 'application/json', origin = null, method = 'POST' } = {}) => new Request('http://jachai.local/api/rag-check', {
+const req = (body, { ct = 'application/json', origin = 'http://jachai.local', method = 'POST' } = {}) => new Request('http://jachai.local/api/rag-check', {
   method, headers: { ...(ct ? { 'Content-Type': ct } : {}), ...(origin ? { Origin: origin } : {}), 'x-forwarded-for': `10.0.0.${++ipCounter}` },
   body: method === 'GET' ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
 });

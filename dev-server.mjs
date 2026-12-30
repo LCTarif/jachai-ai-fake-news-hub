@@ -19,7 +19,7 @@ const API = { '/api/analyze-claim': analyzeClaim, '/.netlify/functions/analyze-c
 
 const SITE = resolve(ROOT, 'site');
 const PORT = Number(process.env.PORT || 8888);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 // Same headers as site/_headers (parsed once), so local tests match production.
 const headerLines = (await readFile(join(SITE, '_headers'), 'utf8')).split(/\r?\n/).filter((l) => /^\s+\S+:/.test(l));

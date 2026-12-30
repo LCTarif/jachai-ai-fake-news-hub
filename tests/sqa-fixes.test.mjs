@@ -21,7 +21,7 @@ let geminiCalls = 0;
 globalThis.fetch = async () => { geminiCalls++; return resp({ candidates: [{ content: { parts: [{ text: JSON.stringify(AI) }] }, finishReason: 'STOP' }] }); };
 
 const post = (path, body, headers = {}) => new Request(`https://jachai.example${path}`, {
-  method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
+  method: 'POST', headers: { 'Content-Type': 'application/json', ...(headers.origin ? {} : { Origin: 'https://jachai.example' }), ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
 });
 const results = [];
 async function check(id, what, fn) {

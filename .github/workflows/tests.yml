@@ -5,6 +5,9 @@ on:
     branches: [main, redesign, vercel]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   mock-gemini:
     name: Server and ML tests (simulated Gemini, no API key)
@@ -15,3 +18,15 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+
+  safety:
+    name: No keys, no unsafe packages, no outside code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the check reads old commits too
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm run check -- --history

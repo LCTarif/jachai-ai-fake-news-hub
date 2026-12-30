@@ -1,16 +1,20 @@
 /**
  * Shared request guards for the two AI endpoints (SQA fixes BUG-01, BUG-26, BUG-27).
  *
- * - sameSite(): refuses requests sent by other websites. A missing Origin is allowed
- *   (curl, server-to-server); an Origin that is not a URL (for example "null") is refused
- *   instead of crashing the function.
+ * - sameSite(): refuses requests sent by other websites and requests without an Origin
+ *   (Week 12 risk R-03). Every browser sends Origin with a POST, so visitors are not affected.
+ *   A script can still write a false Origin by hand, so the limits below stay necessary.
  * - clientIp(): visitor IP on Netlify, Vercel or the local dev server.
  * - createLimiter(): per-visitor limit per minute and per day, plus a cap on real Gemini
  *   calls per day for the running instance. Serverless instances do not share memory,
  *   so this slows abuse a lot but cannot make the free quota fully abuse-proof.
+ * - createSharedLimiter(): the same limits in one shared counter for all instances. It is
+ *   off until a Redis REST address and token are set in the server environment.
  * - createCache(): repeated identical claims are answered from memory for an hour
  *   without a new Gemini call.
  */
+
+import { createHmac } from 'node:crypto';
 
 /** JSON response with no caching. */
 export function json(status, body) {
@@ -20,10 +24,12 @@ export function json(status, body) {
   });
 }
 
-/** True when the request comes from this site or has no Origin header at all. */
+/** True only when the request comes from a page of this site. A missing Origin is refused (Week 12 R-03). */
 export function sameSite(req) {
   const origin = req.headers.get('origin');
-  if (!origin) return true;
+  if (!origin) return false;
+  const site = req.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin') return false;
   try {
     const own = new URL(req.url).host;
     const fwd = req.headers.get('x-forwarded-host') || req.headers.get('host') || own;
@@ -73,7 +79,7 @@ export function maskPersonal(text) {
 export function checkRequest(req) {
   if (req.method !== 'POST') return json(405, { ok: false, code: 'METHOD', error: 'Use POST with a JSON body { "claim": "..." }.' });
   if (!/application\/json/i.test(req.headers.get('content-type') || '')) return json(415, { ok: false, code: 'CONTENT_TYPE', error: 'Send the request as JSON (Content-Type: application/json).' });
-  if (!sameSite(req)) return json(403, { ok: false, code: 'ORIGIN', error: 'Requests from other websites are not accepted.' });
+  if (!sameSite(req)) return json(403, { ok: false, code: 'ORIGIN', error: 'This service only answers the Jachai website itself.' });
   return null;
 }
 
@@ -99,6 +105,44 @@ export function createLimiter({ perMinute = 6, perDay = 60, dailyCap = 200 } = {
     day.calls++;
     visitors.set(ip, v);
     if (visitors.size > 5000) visitors.clear();
+    return null;
+  };
+}
+
+/**
+ * One counter for all running instances, kept in a Redis database with a REST address
+ * (for example the free Upstash plan). Returns null when the request may continue.
+ * - Without the two settings it does nothing, and only createLimiter() protects the endpoint.
+ * - If the counter does not answer, the request continues: createLimiter() still applies.
+ * - The visitor's IP is never sent. Only a keyed hash of it is stored, for at most two days.
+ */
+export function createSharedLimiter({ name, perMinute, perDay, dailyCap, env = process.env, fetchImpl = (...a) => fetch(...a), timeoutMs = 1500 }) {
+  const url = (env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL || '').replace(/\/$/, '');
+  const token = env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN;
+  if (!url || !token) return async () => null;
+  const count = async (keys) => {
+    const res = await fetchImpl(`${url}/pipeline`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(timeoutMs),
+      body: JSON.stringify(keys.flatMap(([key, seconds]) => [['INCR', key], ['EXPIRE', key, seconds]])),
+    });
+    const rows = await res.json();
+    const numbers = keys.map((_, i) => rows?.[i * 2]?.result);
+    if (!res.ok || !numbers.every(Number.isInteger)) throw new Error(`HTTP ${res.status}`);
+    return numbers;
+  };
+  return async function shared(ip, now = Date.now()) {
+    const who = createHmac('sha256', token).update(String(ip)).digest('hex').slice(0, 24);
+    const day = Math.floor(now / DAY);
+    try {
+      const [minute, today] = await count([[`jachai:${name}:m:${who}:${Math.floor(now / 60000)}`, 120], [`jachai:${name}:d:${who}:${day}`, 172800]]);
+      if (minute > perMinute) return { code: 'SITE_LIMIT', error: `Please slow down: at most ${perMinute} checks a minute, to share the free AI quota fairly.` };
+      if (today > perDay) return { code: 'DAILY_LIMIT', error: `You have used today's ${perDay} checks. Please come back tomorrow.` };
+      // Counted only for requests that passed, so a blocked visitor cannot use up the allowance of the site.
+      const [all] = await count([[`jachai:${name}:all:${day}`, 172800]]);
+      if (all > dailyCap) return { code: 'SITE_DAILY_CAP', error: 'The site has used its free AI allowance for today. Please try again tomorrow.' };
+    } catch (err) {
+      console.error(`[shared-limit] not available (${err.name}); the limit of this instance still applies`);
+    }
     return null;
   };
 }

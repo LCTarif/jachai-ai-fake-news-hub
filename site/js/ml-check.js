@@ -24,6 +24,8 @@
   // Works on whole numbers, so an exact half always goes up, as in the written report.
   const pct = (x, d = 1) => (x == null ? '-' : `${(d ? Math.round(Math.round(x * 1e4) / 10) / 10 : Math.round(x * 100)).toFixed(d)}%`);
   const tag = (label, big) => `<span class="${big ? 'ai-label' : 'ml-tag'}" data-style="--c:${COLOR[label] || 'var(--ink)'}">${esc(label)}</span>`;
+  /** Beside the label, so a cropped screenshot still shows if a person has checked the answer. A review of an older answer does not count. */
+  const checked = (r) => (r.review && r.review.model_label === r.label ? `<span class="unchecked ok">Reviewed by a person: ${esc(r.review.label)}</span>` : U.UNCHECKED);
   const langAttr = (t) => (/[\u0980-\u09ff]/.test(t) ? ' lang="bn"' : '');
   const claimText = (row, max) => { const t = row.headline ? `${row.headline}. ${row.text}`.trim() : row.text; return t.slice(0, max); };
   const onPage = (id) => view && document.getElementById('ml-out') && current === id;
@@ -118,7 +120,7 @@
     const list = (dir) => r.pushes.filter((p) => (dir > 0 ? p.push > 0 : p.push < 0)).map((p) => `<li><span${langAttr(p.word)}>${esc(p.word)}</span><span class="ml-push"><b data-style="width:${Math.round((Math.abs(p.push) / max) * 100)}%;background:${dir > 0 ? COLOR.Fake : COLOR.Real}"></b></span></li>`).join('') || '<li class="muted">None</li>';
     return `<article class="panel ai-card" id="ml-answer" tabindex="-1" aria-labelledby="h-ml" data-style="--c:${color}">
       <h3 id="h-ml" class="ml-h">Model answer <span class="mono muted">${esc(r.id)}</span>${r.lang === 'english' ? ' <span class="rag-badge off">Experimental</span>' : ''}</h3>
-      <div class="ai-top">${tag(r.label, true)}<div class="ai-conf"><div class="small"><b>${r.label === 'Uncertain' ? `Fake score: ${score}/100` : `Model confidence: ${E.sureness(r.label, r.score)}/100`}</b>${r.label === 'Uncertain' ? '' : ` <span class="muted">Fake score ${score}/100</span>`}</div></div></div>
+      <div class="ai-top">${tag(r.label, true)}${checked(r)}<div class="ai-conf"><div class="small"><b>${r.label === 'Uncertain' ? `Fake score: ${score}/100` : `Model confidence: ${E.sureness(r.label, r.score)}/100`}</b>${r.label === 'Uncertain' ? '' : ` <span class="muted">Fake score ${score}/100</span>`}</div></div></div>
       <p class="ai-claim"${langAttr(r.headline || r.text)}>&ldquo;${esc((r.headline || r.text).slice(0, 220))}${(r.headline || r.text).length > 220 ? '...' : ''}&rdquo;</p>
       <div class="ml-scale" role="img" aria-label="Fake score ${score} out of 100. ${cut.real_up_to ? `Real up to ${Math.round(cut.real_up_to * 100)}` : 'Real is not used for short text'}, Fake from ${Math.round(cut.fake_from * 100)}, Uncertain between."><i class="r" data-style="width:${cut.real_up_to * 100}%"></i><i class="u" data-style="width:${(cut.fake_from - cut.real_up_to) * 100}%"></i><i class="f" data-style="width:${(1 - cut.fake_from) * 100}%"></i><b data-style="left:${score}%"></b></div>
       <div class="ml-scale-text small muted" aria-hidden="true"><span>Real style</span><span>Uncertain</span><span>Fake style</span></div>
@@ -323,5 +325,7 @@
 
   // Another tab changed the history: refresh the list, but never a form that someone is typing in.
   window.addEventListener('storage', (e) => { if (e.key !== H.KEY || !view || !document.querySelector('.ml-tabs')) return; tabCount(); if (params().get('tab')) render(view, U); });
-  window.JachaiMl = { render };
+  /** Used by "Delete all my data here" on the Data desk. */
+  function forget() { draft.headline = ''; draft.article = ''; current = ''; }
+  window.JachaiMl = { render, forget };
 })();
